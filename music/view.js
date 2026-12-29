@@ -8,25 +8,20 @@ const AstraMusic = (() => {
  const link='#/music', ch=id=>link+'/ch/'+id;
  const chapterById=id=>chapters.find(c=>c.id===id);
  const done=c=>!!S.progress['gch:'+c.id];
- const state=()=>S.music=M.restore(S.music,chapters);
+ const state=()=>{
+   const raw=S.music;
+   S.music={...M.restore(raw,chapters),practice:PracticeKit.restore(raw?.practice),version:2};
+   return S.music;
+ };
  const saveMusic=()=>{ if(!save())toast('本次仅存于内存，请导出学习记录'); };
  const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a);
  const option=(v,t,current)=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(t)}</option>`;
  const select=(k,t,entries,p)=>`<label>${t}<select data-pref="${k}">${entries.map(([v,n])=>option(v,n,p[k])).join('')}</select></label>`;
  const direct=a=>a.map(v=>[v,v]);
  const checked=(c,s)=>s.answers[c.id]===c.quiz.answer;
- const art=`<svg class="mu-art" viewBox="0 0 300 190" aria-hidden="true" fill="none" stroke="currentColor">
- <circle cx="158" cy="96" r="78" stroke-opacity=".28"/><circle cx="158" cy="96" r="64" stroke-opacity=".2"/>
- <ellipse cx="158" cy="96" rx="144" ry="43" transform="rotate(-20 158 96)" stroke-opacity=".45"/>
- <path d="M24 52l46-22 36 27 57-33m47 129 42-40 28 29" stroke-opacity=".5" stroke-dasharray="3 4"/>
- <path d="M70 21l2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM250 102l2 9 9 2-9 2-2 9-2-9-9-2 9-2Z" fill="#f3cf93"/>
- <g transform="rotate(37 158 94)" stroke-width="1.6"><path d="M149 69C125 54 114 79 124 94C136 114 103 112 110 144C118 182 198 182 205 144C212 112 179 114 191 94C201 79 190 54 166 69" fill="#394571"/>
- <circle cx="158" cy="107" r="16"/><circle cx="158" cy="107" r="12" fill="#192542"/>
- <path d="M150 92V19l-3-9h22l-3 9v73Z" fill="#25355a"/>
- <path d="M150 30h16m-16 10h16m-16 10h16m-16 10h16m-16 10h16m-16 10h16M144 142h28"/>
- <path d="M155 16v126m6-126v126" stroke="#f1cf96" stroke-width=".9"/></g>
- </svg>`;
+ const art='<img class="mu-art" src="data:image/webp;base64,@@TIA@@" alt="穿学院制服抱着电吉他的缇娅">';
  function screen(body,title,sub){
+   PracticeSound.stop();
    const main=$('#main');
    main.innerHTML=storageBanner()+'<div class="mu">'+body+'</div>';
    const list=[{t:'首页',h:'#/'},{t:'音乐学院',h:link}];
@@ -39,10 +34,11 @@ const AstraMusic = (() => {
    const wrong=c=>s.answers[c.id]!==undefined&&!checked(c,s);
    const next=chapters.find(c=>c.id===s.last&&!done(c))||chapters.find(c=>!done(c))||chapters[0];
    const parts=[...new Set(chapters.map(c=>c.part))];
-   const root=screen(`<section class="mu-hero">${art}<small>ASTRA ACADEMY　 /　 MUSIC</small>
-    <h1>音乐学院</h1><p>吉他与乐理　·　${parts.length} 个单元，${chapters.length} 章</p>
+   const root=screen(`<section class="mu-hero">${art}<small>ASTRA ACADEMY</small>
+    <h1>音乐学院</h1><p>吉他与乐理 · ${parts.length} 个单元，${chapters.length} 章</p>
     <div class="mu-row"><a class="btn" href="${ch(next.id)}">${read===chapters.length?'重新阅读':s.last?'继续学习':'开始学习'} · ${pad(next.id)} →</a>
-    <a class="btn" href="${link}/fretboard">交互指板与听辨</a></div></section>
+    <a class="btn" href="${link}/fretboard">练琴工作台</a></div></section>
+    ${MusicBench.links(null)}
     <div class="mu-meter"><div><b>已读 ${read} / ${chapters.length}</b>　自测答对 ${chapters.filter(c=>checked(c,s)).length} 题</div>
     <progress aria-label="阅读进度" value="${read}" max="${chapters.length}"></progress></div>
     <div class="mu-row mu-filter"><input type="search" aria-label="搜索课程" placeholder="搜索乐理、技巧或练习…">
@@ -100,52 +96,27 @@ const AstraMusic = (() => {
    });
    show();
  }
- let context, voices=[], generation=0;
- function hush(){
-   generation++;
-   voices.forEach(v=>{try{v.stop()}catch{}}); voices=[];
- }
- window.addEventListener('hashchange',hush);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
- async function hear(notes,target){
-   hush();
-   const ticket=generation;
-   try {
-     const Audio=window.AudioContext||window.webkitAudioContext;
-     if(!Audio)throw Error();
-     if(!context||context.state==='closed')context=new Audio();
-     if(context.state!=='running')await context.resume();
-     if(ticket!==generation||!target.isConnected)return;
-     const t=context.currentTime+.015;
-     notes.forEach((n,i)=>{
-       const osc=context.createOscillator(), gain=context.createGain(), start=t+i*.65;
-       osc.type='triangle';osc.frequency.value=M.frequency(n);
-       gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.13,start+.012);
-       gain.gain.exponentialRampToValueAtTime(.0001,start+.62);
-       osc.connect(gain).connect(context.destination);
-       osc.start(start);osc.stop(start+.65);voices.push(osc);
-       osc.onended=()=>{osc.disconnect();gain.disconnect();};
-     });
-   }catch{target.textContent='试听不可用，请检查浏览器音频权限。指板仍可查看音名和频率。';}
- }
  function fretboard(){
    const lesson=chapterById(+parseHash().query.lesson);
    const node=screen(`<div class="mu-row"><a href="${link}">← 学院目录</a>
     ${lesson?`<a href="${ch(lesson.id)}">返回第 ${lesson.id} 章 · ${esc(lesson.title)}</a>`:''}</div>
-    <p class="mu-eyebrow">GUITAR　 /　 标准调弦</p><h1>交互指板</h1><div id="fretboard-app"></div>`,'交互指板',true);
+    <div id="fretboard-app"></div>`,Object.hasOwn(MusicBench.tabs,parseHash().query.tool)?MusicBench.tabs[parseHash().query.tool]:'交互指板',true);
    mount(node.querySelector('#fretboard-app'),lesson);
  }
  function mount(root,lesson){
-   const s=state(),p=lesson?{...s.prefs}:s.prefs;
+   MusicBench.mount(root,state(),saveMusic,mountNeck,lesson);
+ }
+ function mountNeck(root,lesson,s,preview){
+   const p=lesson?{...s.prefs}:s.prefs;
    if(lesson)Object.assign(p,{root:lesson.root,shape:lesson.shape,capo:0,label:'音名'});
    root.innerHTML=`<section class="mu-box"><div class="mu-row mu-options"></div>
     <p class="mu-scale"></p>
     <div class="mu-scroll" tabindex="0" aria-label="可横向滚动的吉他指板"></div>
     <p class="mu-note" role="status">点品位试听。上方为一弦，数字为绝对品号，横向滚动可看高把位。</p>
     <small>实心圆为根音，浅色圆为所选音集，其余为音集外音。唱名按根音为 Do，音级按半音距离显示，等音可切换升降号。</small></section>
-    <div class="mu-tools"><section class="mu-box"><h2>听辨音程</h2><p>先听两个音，判断上行的距离。</p>
-    <div class="mu-row"><button class="btn pri" data-ear>出题试听</button><button class="btn" data-repeat disabled>再听一次</button></div>
-    <div class="mu-row mu-choices"></div><div class="mu-feedback" role="status"></div></section>
+    <div class="mu-tools"><section class="mu-box"><h2>听与弹</h2>
+     <p>选好音阶后，先听根音，再在另一根弦上找到同音。练习伴奏时可对照实时指板。</p>
+     <div class="mu-row"><a class="btn" href="#/music/fretboard?tool=ear">去练耳</a><a class="btn" href="#/music/fretboard?tool=studio">和弦进行</a></div></section>
     <section class="mu-box"><h2>音域移调</h2><p>输入原曲的最低音与最高音。</p>
     <div class="mu-row mu-range"></div><p class="mu-result" role="status"></p></section></div>`;
    const get=q=>root.querySelector(q);
@@ -193,22 +164,7 @@ const AstraMusic = (() => {
      const {string,fret}=key.dataset, pos=M.position(p,+string,+fret), out=get('.mu-note');
      out.textContent=string+' 弦 '+fret+' 品'+(p.capo?'（相对 '+pos.relative+' 品）':'')+'　'+M.name(pos.midi,p)+' · '+pos.hz.toFixed(2)+' Hz　'+
        (pos.offset?M.intervals[pos.offset]+'（根音上方，折合八度内）':'根音');
-     hear([pos.midi],out);
-   };
-   let pair;
-   const report=get('.mu-feedback'), repeat=get('[data-repeat]'), choices=get('.mu-choices');
-   get('[data-ear]').onclick=ev=>{
-     const intervals=[3,4,5,7,12], base=48+Math.floor(Math.random()*12);
-     pair=[base,base+intervals[Math.floor(Math.random()*intervals.length)]];
-     report.textContent='';ev.target.textContent='换一题';repeat.disabled=false;
-     choices.innerHTML=intervals.map(d=>`<button class="btn sm" data-distance="${d}">${M.intervals[d]}</button>`).join('');
-     hear(pair,report);
-   };
-   repeat.onclick=()=>hear(pair,report);
-   choices.onclick=ev=>{
-     if(!ev.target.hasAttribute('data-distance'))return;
-     const d=pair[1]-pair[0];
-     report.textContent=+ev.target.dataset.distance===d?'答对了。'+pair.map(n=>M.name(n,p)).join(' → ')+'，相距 '+d+' 个半音。':'再听一次，试着在一根弦上数半音。';
+     preview([pos.midi]);
    };
    options(); draw(); trans();
  }

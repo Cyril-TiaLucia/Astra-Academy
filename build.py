@@ -1,6 +1,7 @@
 """Build the offline edition with no third-party dependencies (Python 3.9+)."""
 from pathlib import Path
 import json
+import base64
 
 ROOT = Path(__file__).resolve().parent
 
@@ -28,7 +29,7 @@ def curriculum():
                              answer="ABC".index(correct), why=why), root=int(root), shape=shape))
     if len(rows) != 50 or len(set(r["title"] for r in rows)) != len(rows):
         raise ValueError("Expected 50 distinct chapters")
-    return dict(meta=dict(module="music.guitar", version="4.1", targetChapters=50,
+    return dict(meta=dict(module="music.guitar", version="4.2", targetChapters=50,
                           availableChapters=len(rows), fretboard=True), chapters=rows)
 
 def build():
@@ -38,7 +39,8 @@ def build():
     data = insert(data, '"@@DICTIONARY@@"', "[" + ",".join(p[1:-1] for p in parts) + "]")
     if len(json.loads(data)["dictionary"]["items"]) != 15000:
         raise ValueError("Dictionary fragments are incomplete")
-    scripts = "\n".join(read(f"music/{name}.js") for name in ("core", "view"))
+    scripts = "\n".join(read(f"music/{name}.js") for name in ("core", "guitar", "sound", "workbench", "view"))
+    scripts = insert(scripts, "@@TIA@@", base64.b64encode((ROOT/"music/tia.webp").read_bytes()).decode("ascii"))
     page = insert(read("host/shell.html"), "@@MUSIC@@", scripts)
     page = insert(page, "@@CSS@@", read("music/music.css"))
     page = insert(page, "@@DATA@@", data)

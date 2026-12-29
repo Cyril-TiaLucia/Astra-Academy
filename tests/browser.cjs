@@ -11,14 +11,12 @@ const path=require('node:path'), url=require('node:url');
  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
  await p.addInitScript(()=>{
    window.heard=[];
-   if(window.AudioContext){
-    const create=AudioContext.prototype.createOscillator;
-    AudioContext.prototype.createOscillator=function(){
-     const osc=create.call(this),start=osc.start;
-     osc.start=function(t){window.heard.push(osc.frequency.value);return start.call(osc,t)};
-     return osc;
-    };
-   }
+   document.addEventListener('DOMContentLoaded',()=>{
+     const start=PracticeSound.start;
+     PracticeSound.start=(root,report,tone,run,end)=>start(root,report,tone,api=>run({...api,
+       chord(notes,...rest){window.heard.push(...notes.map(MusicCore.frequency));api.chord(notes,...rest)}
+     }),end);
+   });
  });
  const go=async h=>{await p.evaluate(h=>location.hash=h,h);await p.waitForFunction(h=>window.CUR===h.slice(1).split('?')[0],h)};
  const shot=async name=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,name+'.png')})};
@@ -50,7 +48,7 @@ const path=require('node:path'), url=require('node:url');
  assert.equal(await p.textContent('[data-string="5"][data-fret="5"]'),'Do');
  await set('low',80);assert.match(await p.textContent('.mu-result'),/不能/);
  await set('low',57);await set('shift',-4);assert.match(await p.textContent('.mu-result'),/F3.*C5/);
- await p.click('[data-ear]');await p.waitForFunction(()=>heard.length>=3);
+ await p.click('.mw-tabs a[href$=ear]'); await p.click('[data-ear]');await p.waitForFunction(()=>heard.length>=3);
  const dist=await p.evaluate(()=>Math.round(12*Math.log2(heard.at(-1)/heard.at(-2))));
  await p.click('[data-distance="'+dist+'"]');assert.match(await p.textContent('.mu-feedback'),/答对/);
  await p.click('[data-repeat]');await p.waitForFunction(()=>heard.length>=5);

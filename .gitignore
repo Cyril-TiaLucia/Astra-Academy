@@ -1,0 +1,11 @@
+dist/
+node_modules/
+__pycache__/
+*.log
+*.zip
+.env*
+*.key
+*.pem
+*.bak
+.DS_Store
+Thumbs.db

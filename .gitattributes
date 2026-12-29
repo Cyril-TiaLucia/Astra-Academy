@@ -1,0 +1,3 @@
+* text=auto eol=lf
+host/*.json -diff
+host/shell.html -diff

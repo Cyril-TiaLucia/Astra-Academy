@@ -43,7 +43,7 @@ const instrument=async page=>{
  const clear=()=>p.evaluate(()=>window.voices=[]);
  await p.goto(url.pathToFileURL(path.resolve(__dirname,'../dist/Astra-Academy.html')).href+'#/music');
  await p.waitForSelector('.mw-tabs');
- await p.waitForFunction(()=>document.querySelector('img.mu-art')?.naturalWidth===880);
+ await p.waitForFunction(()=>document.querySelector('img.mu-art')?.naturalWidth===780);
  assert.equal(await p.locator('img[src^="http"], script[src], link[href^="http"]').count(),0);
  await p.evaluate(()=>{const old=JSON.parse(JSON.stringify(S));delete old.music.practice;old.music.version=1;
    old.music.answers[1]=0;old.progress['gch:1']=42;applyBackup(old)});

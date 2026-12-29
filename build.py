@@ -33,10 +33,7 @@ def curriculum():
                           availableChapters=len(rows), fretboard=True), chapters=rows)
 
 def theme(page):
-    css = read("theme/academy.css")
-    for name in ("dome", "study-window", "dean", "pupil"):
-        picture = (ROOT / "theme" / (name + ".webp")).read_bytes()
-        css = insert(css, "@@" + name.upper() + "@@", base64.b64encode(picture).decode("ascii"))
+    css = read("theme/academy.css") + "\n" + read("quest/quest.css")
     crest = "".join(line.strip() for line in read("theme/crest.svg").splitlines())
     if "'" in crest or "</script" in crest:
         raise ValueError("Crest must be safe for an inline string")
@@ -50,8 +47,19 @@ def build():
     if len(json.loads(data)["dictionary"]["items"]) != 15000:
         raise ValueError("Dictionary fragments are incomplete")
     scripts = "\n".join(read(f"music/{name}.js") for name in ("core", "guitar", "sound", "workbench", "view"))
-    scripts = insert(scripts, "@@TIA@@", base64.b64encode((ROOT/"music/tia.webp").read_bytes()).decode("ascii"))
+    # Non-executing slots keep binary data out of CSS and the JS parser.
+    gallery = sorted((ROOT/"theme").glob("*.webp")) + [ROOT/"music/tia.webp"]
+    assets = "\n".join('<script type="application/octet-stream" id="art-'+f.stem+'">'+
+                       base64.b64encode(f.read_bytes()).decode("ascii")+'</script>' for f in gallery)
+    accents = read("quest/pitch.txt").strip()
+    if len(accents.split("|")) != 15000:
+        raise ValueError("Pitch table out of sync")
+    def inert(name, value):
+        return '<script type="application/json" id="'+name+'">'+json.dumps(value, ensure_ascii=False).replace("<",r"\u003c")+'</script>'
+    assets += inert("lounge-source",read("lounge/game.html")) + inert("accent-source",accents)
+    quest = "\n".join(read(f"quest/{unit}.js") for unit in ("core", "words", "view"))
     page = insert(theme(read("host/shell.html")), "@@MUSIC@@", scripts)
+    page = insert(page, "@@ASTRA@@", assets+"\n<script>\n"+quest+"\n</script>")
     page = insert(page, "@@CSS@@", read("music/music.css"))
     page = insert(page, "@@DATA@@", data)
     out = ROOT/"dist"/"Astra-Academy.html"

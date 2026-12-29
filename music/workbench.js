@@ -29,7 +29,7 @@ const MusicBench=(()=>{
  function mount(host,s,save,neck,lesson){
    const p=s.practice, requested=parseHash().query.tool;
    const tool=Object.hasOwn(tabs,requested)?requested:'neck';
-   host.innerHTML=links(tool)+`<div class="mw-head"><h1><span class="aa-guitar" aria-hidden="true">${academyGuitarArt}</span>${tabs[tool]}</h1>${field('tone','试听音色',[['guitar','清音电吉他'],['piano','柔和电钢']],p.tone)}</div><div class="mw-body"></div>`;
+   host.innerHTML=links(tool)+`<div class="mw-head"><h1><span class="aa-guitar" aria-hidden="true">${academyGuitarArt()}</span>${tabs[tool]}</h1>${field('tone','试听音色',[['guitar','清音电吉他'],['piano','柔和电钢']],p.tone)}</div><div class="mw-body"></div>`;
    const box=host.querySelector('.mw-body'), get=q=>box.querySelector(q);
    const change=(k,fn)=>get('[data-k="'+k+'"]').onchange=ev=>fn(ev.target.value,ev.target);
    const action=(k,fn)=>get('[data-do="'+k+'"]').onclick=fn;

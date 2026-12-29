@@ -12,13 +12,23 @@ if(process.env.ASTRA_BASELINE){
  const payload=source=>source.match(/<script id="wjt-data"[^>]*>([\s\S]*?)<\/script>/)[1];
  assert(payload(before).replaceAll('\u4e07\u5377\u5ead','群星学院')===payload(html),'Unexpected change to course data');
  for(const pattern of [/wanjuanting(?:\.|-)v\w+/g,/\bon\(['"][-\w]+['"]/g,/\bpath === ['"][^'"]+['"]/g,/href=["']#[^'"]*/g]){
-  assert.deepEqual(html.match(pattern),before.match(pattern),pattern.source);
+  const expected=before.match(pattern),actual=html.match(pattern);
+  if(pattern.source.startsWith('href')&&actual.length===expected.length+3){
+   // Sidebar now locates its music anchor. The other two links are the
+   // new routing helper and the inline dictionary search results.
+   const at=expected.findIndex((x,i)=>x!==actual[i]);
+   assert.equal(expected[at-1],'href="#/jp');assert.equal(expected[at],'href="#/settings');
+   expected.splice(at,0,'href="#/music');
+   expected.push('href="#/${path}','href="#/jp/dict/${x.id}');
+  }
+  assert.deepEqual(actual,expected,pattern.source);
  }
  console.log('PASS baseline data, internal links, routes, events and storage names');
 }
 const views=['','repair','repair/ch','repair/ch/1','repair/quiz','repair/labs','repair/workorders','repair/workorders/C11','repair/devices','repair/devices/D01','repair/system','jp','jp/study','jp/dict','jp/dict/J1542720','jp/haiku','jp/placement','jp/grammar','jp/course','jp/review','jp/kotoba','music','music/ch/1','music/fretboard',...['chords','studio','metro','ear','capo'].map(t=>'music/fretboard?tool='+t),'embedded','stats','bookmarks','fav','wrong','history','settings','search'];
 assert.doesNotMatch(html,/\u4e07\u5377[\u5ead\u4ead]|\u677e\u6708|\u4e07\s*\u5dfb\s*\u306e\s*\u5ead|garden-v1|--mountain|--land\b|@import|@@[A-Z-]+@@/);
-assert.equal((html.match(/data:image\/webp;base64,UklGR/g)||[]).length,5);
+assert.equal((html.match(/id="art-[a-z-]+">UklGR/g)||[]).length,16);
+assert(!html.includes('base64,@@'));
 assert.equal((html.match(/id="academia-astrorum"/g)||[]).length,1);
 assert.doesNotMatch(html,/<script[^>]+src=|(?:href|src)=[\\"']+https?:|url\(["']?https?:|target=[\\"']+_blank/i);
 (async()=>{
@@ -38,10 +48,13 @@ assert.doesNotMatch(html,/<script[^>]+src=|(?:href|src)=[\\"']+https?:|url\(["']
   assert.match(await p.locator('.aa-motto').innerText(),/Per aspera ad astra\./);
   assert.match(await p.locator('#footer').innerText(),/群星学院/);
   assert.equal(await p.evaluate(()=>D.dictionary.items.length),15000);
-  const sizes=await p.evaluate(async()=>Promise.all(['--dome','--study-window','--rector','--assistant'].map(async name=>{
-   const value=getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-   const img=new Image();img.src=value.slice(5,-2);await img.decode();return img.naturalWidth;
-  })));
+  const sizes=await p.evaluate(async()=>{
+   if(['--dome','--study-window','--rector','--assistant'].some(name=>getComputedStyle(document.documentElement).getPropertyValue(name)))throw Error('Inline art must be scoped');
+   if(!document.querySelector('.aa-dean').style.getPropertyValue('--rector'))throw Error('Home art not mounted');
+   return Promise.all([...document.querySelectorAll('script[id^="art-"]')].map(async node=>{
+    const img=new Image();img.src=astraArt(node.id.slice(4));await img.decode();return img.naturalWidth;
+   }));
+  });
   assert(sizes.every(n=>n>=200));
   const themes=await p.evaluate(()=>[document.documentElement.dataset.theme,getComputedStyle(document.body).color]);
   await p.click('[data-act="toggle-theme"]');

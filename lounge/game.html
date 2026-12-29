@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星盘扫雷 · 群星学院</title><style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--gold:#ffdfa6;--muted:#c1cbee;--line:1px solid #abbcff40}
+body{margin:0;background:#111940;color:#faf9ff;font:14px "Segoe UI","Microsoft Yahei",sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1}
+button,select,input{font:inherit;color:inherit;background:#232e59;border:var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;touch-action:manipulation}
+button{font-weight:600;white-space:nowrap}
+button:disabled{opacity:.5;cursor:default}
+@media(hover:hover){button:enabled:hover{filter:brightness(1.2)}}
+button:active{transform:translateY(1px)}
+header,.brand,nav,.hud,.tools,.custom-row,.tabs,.row,.replay-meta{display:flex;align-items:center;gap:8px;justify-content:space-between}
+header{padding:16px 4vw;background:linear-gradient(#090d32a0,transparent)}
+header button{background:#151f4bd9}
+.brand{gap:13px;font-size:23px;font-weight:800;letter-spacing:3px;text-shadow:0 2px 8px #141234}
+.brand img{width:54px;border-radius:17px;border:2px solid #ebe5ff}
+.brand small{display:block;font:700 10px Arial;color:var(--gold);letter-spacing:2.5px;margin-top:4px}
+main{width:fit-content;max-width:96vw;min-width:min(96vw,460px);margin:clamp(4px,3vh,34px) auto 16px;padding:16px 20px;background:linear-gradient(155deg,#243262f5,#111639f5);border-radius:24px;border:1px solid #abbcff70;box-shadow:0 16px 66px #05072785,inset 0 1px #fafaff26;text-align:center}
+.diff-grid,.tabs{display:flex;gap:4px;padding:4px;background:#0e1639;border-radius:14px}
+.diff-grid button,.tabs button{flex:1;border:0;background:none;color:#c7d1ff;padding:7px 4px}
+.diff-grid small{display:block;font-size:11px;margin-top:3px;font-weight:400}
+button.active,.primary{background:linear-gradient(#ffebc0,#f3c783);color:#382852;border-color:#ffeec5}
+.custom-row{padding-top:8px;justify-content:center}
+.custom-row input{width:66px;padding:5px}
+.hud{padding:14px 0}
+.stat{flex:1;border-right:var(--line)}
+.stat:last-child{border:0}
+.lab{color:#c4cdee;font-size:12px}
+.val{font:bold 22px ui-monospace,Consolas,monospace;margin-top:3px}
+.mines,.lose{color:#ff99ab}.score{color:var(--gold)}.combo{color:#bfadff}.win{color:#80f0d0}
+#boardWrap{overflow:auto;background:#0c1233;padding:7px;border-radius:14px;max-width:calc(96vw - 44px);position:relative;box-shadow:0 1px #ffffff32}
+#board{display:grid;gap:2px;width:max-content;margin:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.paused #board{visibility:hidden}.paused:after{content:"已暂停";position:absolute;inset:46% 0;color:var(--gold);font-size:22px}
+.status{font-size:13px;margin:12px 0;line-height:1.6}
+.tools{flex-wrap:wrap}.tools button{flex:1;padding:10px 7px}
+.mode{display:flex;align-items:center;gap:6px;color:var(--gold);cursor:pointer}
+input[type=checkbox]{accent-color:#ffda98;width:17px;height:17px;vertical-align:middle}
+footer{display:flex;justify-content:center;gap:14px;align-items:center;font-size:12px;color:var(--muted);margin-top:14px}
+dialog{color:inherit;background:#18234b;border:var(--line);border-radius:22px;width:min(94vw,510px);padding:20px;max-height:86vh}
+dialog::backdrop{background:#080e2bbb;backdrop-filter:blur(5px)}
+.close{float:right;padding:4px 10px;font-size:18px}
+h2{font-size:18px;color:var(--gold);margin:4px 0 18px}
+.opt{display:block;padding:8px 0}.hint-text,details{color:var(--muted);line-height:1.8;font-size:13px;margin:14px 0}
+summary{cursor:pointer}.tab-body{overflow:auto}.filter-row{margin:12px 0}
+table{width:100%;font-size:13px;text-align:center;border-collapse:collapse}td,th{padding:8px 3px;border-bottom:var(--line)}
+.pill{color:#ffb5ac;font-size:11px}.g,.r1{color:var(--gold)}.mini-btn,.row button{padding:6px 8px;font-size:12px}
+.empty{padding:44px;text-align:center;line-height:2;color:var(--muted)}
+.toast{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);background:#070c25f7;color:#ffdfa6;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw}
+.toast.show{opacity:1}
+.row{flex-wrap:wrap}#rpRange{width:100%;accent-color:var(--gold)}.replay-meta{font-size:12px}
+.k{display:none}
+.cell:focus-visible{outline:2px solid var(--gold)}
+/* 群星学院 · 插画与棋盘 */
+:root{--gold:#ffde9a;--muted:#cec9ec;--line:1px solid #cec4ff42;--edge:rgba(249,211,156,.55)}
+body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#17142c}
+#library{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--anchor,48%) 28%;z-index:-2;pointer-events:none}
+body:before{background:linear-gradient(90deg,#08062200 27%,#130d3230 62%,#05031b7d)}
+.shell{display:flex;align-items:center;justify-content:flex-end;min-height:100vh;min-height:100svh;padding:10px var(--inset,4vw) 10px 0}
+.frame{width:var(--frame,514px);max-width:100%;border-radius:22px;border:1px solid var(--edge);background:linear-gradient(138deg,#26224cf5,#171638f7 58%,#191632fa);box-shadow:0 14px 70px #07052188,inset 0 1px 1px #fff2;backdrop-filter:blur(9px)}
+header{padding:16px 19px 12px;background:none}
+.brand{gap:11px;color:#fff2d6;text-shadow:0 2px 6px #16112c;font:700 25px/1.2 "Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;letter-spacing:4px}
+.brand small{font:600 9px/1.2 Georgia,serif;letter-spacing:1.8px;color:#ddbdd1;margin-top:5px}
+.brand img{border:1px solid #f5ce98;box-shadow:0 0 0 2px #f5ce9829;border-radius:14px;width:48px;height:48px}
+nav{gap:7px}
+nav button{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#312c56;border-color:#ddd6ff35;font-size:13px;font-weight:500;padding:8px 10px;color:#efeaff}
+nav svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--gold)}
+main{margin:0;max-width:none;min-width:0;width:100%;padding:4px 18px 15px;border:0;background:none;box-shadow:none}
+.diff-grid,.tabs{background:#0e0c28a6;border:1px solid #c6ace724;padding:3px;border-radius:12px}
+.diff-grid button{padding:6px 2px;line-height:1.3;color:#ded7ff}
+.diff-grid small{color:#b9b2d8}
+.diff-grid .active small{color:#734245}
+button.active,.primary{background:linear-gradient(#ffe9bd,#eec187);color:#3a233d;box-shadow:inset 0 1px #fff6dc}
+button,select,input{background:#342f59}
+.hud{padding:12px 0}
+.stat{border-color:#ddd5ff30}
+.lab{color:#d2cae7}
+.val{font-size:21px;line-height:1.15}
+#boardWrap{max-height:74vh;max-width:none;padding:7px;background:#110e2a;border:1px solid #d8b48673;border-radius:13px;box-shadow:inset 0 0 9px #090521,0 1px #fff1;scrollbar-width:thin;scrollbar-color:#6b6198 #16102d}
+#status{font-size:13px;color:#f2e9fc;margin:11px 0;line-height:1.5}
+#status.win{color:#87ffe6}#status.lose{color:#ffacb9}
+.tools button{line-height:1.35}
+.tools .active{border-color:var(--gold)!important}
+footer{margin-top:11px;gap:11px}
+.mode input{appearance:none;width:29px;height:16px;background:#524b70;border:0;padding:2px;margin:0;border-radius:12px}
+.mode input:before{content:"";display:block;width:12px;height:12px;border-radius:50%;background:#f2eefc}
+.mode input:checked{background:var(--gold)}
+.mode input:checked:before{transform:translateX(13px);background:#37274b}
+dialog{background:linear-gradient(140deg,#2e2853,#191735);border-color:var(--edge)}
+#art{margin:auto;padding:0;width:100vw;height:100vh;max-width:none;max-height:none;border:none;border-radius:0;background:#0c0b1e;overflow:auto}
+#art img{width:100%;height:100%;display:block;object-fit:contain}
+#art button{position:fixed;top:16px;right:16px;border:1px solid var(--edge);color:#fff0d8;background:#1e173ee0}
+#art::backdrop{background:#0c0b1e}
+@media(max-height:820px),(max-width:1100px){
+ header{padding:11px 13px 9px}.brand{font-size:21px;letter-spacing:3px}.brand img{width:42px;height:42px}.brand small{font-size:8px;letter-spacing:1.4px}
+ main{padding:2px 12px 11px}.diff-grid button{padding:5px 0}
+ .hud{padding:8px 0}.val{font-size:19px}#status{margin:8px 0}
+ footer{margin-top:8px;gap:7px}.tools button{padding:9px 5px}
+}
+@media(max-height:665px) and (min-aspect-ratio:1/1){
+ .shell{padding-block:5px}header{padding-block:7px}.brand img{width:37px;height:37px}
+ .hud{padding:6px 0}.val{font-size:17px}.diff-grid button{padding:3px 0}
+ footer{margin-top:6px}#status{margin:6px 0}
+}
+@media(max-height:665px) and (min-aspect-ratio:1/1){
+ .diff-grid small{margin-top:0}
+ .diff-grid button{line-height:1.2}
+ .tools button{padding-block:6px}
+ .hud{padding:4px 0}
+ main{padding-bottom:6px}
+}
+@media(max-height:720px) and (max-aspect-ratio:1/1){
+ .diff-grid button{padding:4px 0}
+ .hud{padding:6px 0}
+ #status{margin:6px 0}
+ .tools button{padding-block:7px}
+}
+/* 窗边与星盘 */
+#library{object-position:var(--anchor,40%) 77%}
+body:before{background:linear-gradient(180deg,#040c2412,#060e2433 74%,#040b2444);pointer-events:none}
+.shell{justify-content:center;padding:8px}
+.frame{border:1px solid #e7cc975c;border-radius:22px;background:linear-gradient(160deg,#202e54f5,#0d1834f7 58%,#151d40f7);box-shadow:0 16px 60px #070b21a8,inset 0 1px #f1d8b331}
+.brand small{color:#d7c2a1}
+nav button,.tools button:not(.active):not(.primary){background:var(--wash);border-color:var(--edge)}
+.diff-grid{background:#0b1630;border:1px solid #8baadd36}
+.diff-grid button{color:#dce5ff}
+.diff-grid small{color:#a6b8dc}
+.hud{font-variant-numeric:tabular-nums}
+.lab{color:#b9cbe9}
+#boardWrap{margin:auto;max-width:100%;width:fit-content;border-color:#aabde670;background:#0a142e;padding:7px;box-shadow:0 0 0 3px #080f233d,inset 0 0 8px #020b23}
+#board{gap:var(--gap);position:relative;background:#0d1b35;isolation:isolate}
+.cell{position:relative;display:grid;place-items:center;isolation:isolate;width:var(--cell);height:var(--cell);padding:0;border:none;border-radius:18%;background:transparent;box-shadow:none;color:white;font:700 calc(var(--cell)*.6)/1 "Trebuchet MS",Arial,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cell:before,.cell:after,.cell span{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.cell:before{content:"";background:var(--face) center/100% 100% no-repeat;z-index:1}
+.cell span{z-index:2}
+
+.cell.open:before{display:none}
+.cell.open span{background:#15284a;border-radius:12%}
+.cell.open span:empty{background:#10213e}
+.cell.flag span{background:var(--flag) center/86% no-repeat}
+.cell.flag:before,.cell.quest:before,.cell.mine:before,.cell.boom:before,.cell.wrong:before{background:linear-gradient(135deg,#455c84,#293358);border:1px solid #92acdf;border-radius:18%}
+.cell.flag:before{background:linear-gradient(150deg,#665374,#392e4c);border-color:#e7ab91}
+.cell.quest span{color:#ffe5a3}
+.cell.mine span,.cell.boom span{background:var(--mine) center/80% no-repeat}
+.cell.boom:before{background:#ed536a;border-color:#ffaaa5}
+.cell.wrong span{color:#ff807d}
+.cell.hsafe:after,.cell.hmine:after,.cell:focus-visible:after{content:"";z-index:3;border:3px solid #4dffbb;border-radius:17%;box-shadow:inset 0 0 12px #11f5a6}
+.cell.hmine:after{border-color:#ff536a;box-shadow:inset 0 0 12px #ff3252}
+.cell:focus-visible{outline:0}
+.cell:focus-visible:after{border-color:#ffe5a4;box-shadow:none}
+.cell.n1{color:#89d6ff}.cell.n2{color:#65e9bc}.cell.n3{color:#ff959c}.cell.n4{color:#ceacff}.cell.n5{color:#ffb670}.cell.n6{color:#50faff}.cell.n7{color:#fff}.cell.n8{color:#f3e164}
+@media(hover:hover){
+ .cell:enabled:hover{filter:none}
+ .cell:not(.open):hover:before{filter:brightness(1.3);transform:translateY(-1px)}
+ .cell.open:hover span:not(:empty){background:#233c65}
+}
+#board .cell:active{transform:none}
+#board .cell:not(.open):active:before{transform:scale(.92)}
+/* 只翻转牌面，按钮的点击范围与位置固定 */
+@keyframes fold{
+ 0%{transform:perspective(190px) rotateX(0)}
+ 27%{transform:perspective(190px) rotateX(35deg) scale(.97)}
+ 46%,100%{transform:perspective(190px) rotateX(90deg) scale(.9);visibility:hidden}
+}
+@keyframes unfold{
+ 0%,44%{transform:perspective(190px) rotateX(-90deg);opacity:0}
+ 45%{opacity:1}
+ 68%{transform:perspective(190px) rotateX(14deg);background-color:#335886}
+ 100%{transform:perspective(190px) rotateX(0)}
+}
+@keyframes shine{
+ 0%,43%{opacity:0;transform:scale(.35)}
+ 55%{opacity:.85}
+ 100%{opacity:0;transform:scale(1.09)}
+}
+@keyframes planted{0%{transform:translateY(-15%) scale(.55)}66%{transform:translateY(2%) scale(1.12)}100%{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .cell.open.turn:before{display:block;animation:fold 245ms ease-in-out var(--wait) both}
+ .cell.open.turn span{animation:unfold 245ms ease-out var(--wait) both}
+ .cell.open.turn:after{content:"";z-index:3;border-radius:16%;border:1px solid #c3eaff;animation:shine 300ms ease-out var(--wait) both}
+ .cell.flag.plant span{animation:planted 190ms ease-out}
+}
+#art .switch{left:16px;right:auto}
+@media(max-width:680px){
+ header{padding:10px 11px;gap:5px}.brand{font-size:18px;letter-spacing:2px;gap:7px}
+ .brand img{width:36px;height:36px;border-radius:10px}.brand small{letter-spacing:1px;font-size:7px}
+ nav{gap:5px}nav button{padding:7px}nav svg{height:16px;width:16px}
+ main{padding:2px 9px 11px}
+ .diff-grid small{font-size:10px}
+ .tools{gap:5px}.tools button{font-size:13px}
+ footer{flex-wrap:wrap;gap:6px}
+ .frame{border-radius:17px}
+ #library{object-position:12% 80%}
+ .shell{align-items:flex-start;padding-top:clamp(10px,calc((100svh - 100vw - 292px)*.4),12vh)}
+}
+@media(max-width:360px){.brand{font-size:16px}.tools button{font-size:12px}.diff-grid small{font-size:9px}.custom-row input{width:56px}footer{font-size:11px}}
+.diff-grid button.active{color:#30203c}
+
+@media(max-width:680px){
+ body{background:linear-gradient(#121e3a,#172950) fixed}
+ #library{top:auto;bottom:0;height:var(--sceneHeight,60vw);object-position:5% 100%;mask-image:linear-gradient(transparent 40%,black 70%);-webkit-mask-image:linear-gradient(transparent 40%,black 70%)}
+ .shell{padding-top:var(--mobileTop,10px)}
+}
+@media(max-width:370px){nav .nav-label{display:none}}
+@media(max-height:665px) and (min-width:681px){.shell{padding-block:4px}}
+
+/* White pearl frame, dark iris play surface. */
+:root{--muted:#655b81;--gold:#6745a4;--paper:#fff;--ink:#322653;--edge:#d6cff0;--wash:#f0ebfc;--line:1px solid var(--edge);color-scheme:light}
+:root.dark{--muted:#c1b5db;--gold:#dfcaff;--ink:#faf7ff;--paper:#27203e;--wash:#39305a;--edge:#504470;color-scheme:dark}
+body{background:transparent;color:var(--ink)}
+body:before,#library{display:none}
+.shell{padding:2px;min-height:0;justify-content:center;align-items:flex-start}
+.frame,dialog:not(#art){background:var(--paper);border:var(--line);color:var(--ink);box-shadow:none}
+.brand{letter-spacing:.05em;text-shadow:none;color:var(--ink);gap:7px}
+.brand img{object-fit:contain;background:var(--wash);border:none}
+.frame button:not(.cell),dialog:not(#art) button,dialog input,dialog select,.frame input{color:var(--ink);background:var(--wash);border:var(--line);box-shadow:none;text-shadow:none}
+.frame .diff-grid,.tabs,.frame .stat,.replay-meta{background:var(--wash);border:var(--line);color:var(--ink)}
+.frame .stat *,.frame .hud strong,.frame .hud b,#status,.frame label,.hint-text{color:var(--ink);text-shadow:none}
+.frame .diff-grid button{background:transparent;border:0}
+.frame .diff-grid small,.k{color:var(--muted)}
+.frame button.active:not(.cell),dialog .tabs button.active,.frame #btnNew{background:#6245a9;color:white;border-color:#6245a9}
+.frame .diff-grid button.active small,.frame #btnNew .k{color:#f1ebff}
+#boardWrap,#board{background:#241e40}
+.cell:before{border:1px solid #decfff;border-radius:17%;background:linear-gradient(145deg,#d8cbff,#a496da 84%);box-shadow:inset 0 -3px 0 #8578b6}
+.cell:before{content:'✧';font-size:calc(var(--cell)*.43);color:#ffffffaa;text-shadow:none}
+.dense .cell:before,.cell:is(.flag,.mine,.boom,.wrong,.quest):before{content:''}
+.cell.open span{background:#3c325e}.cell.open span:empty{background:#2d264b}
+.cell.flag span:after{content:'⚑';color:#ffdf92}
+.cell.mine span:after,.cell.boom span:after{content:'✹';color:white}
+#status.win{color:var(--gold)}#status.lose{color:var(--ink)}
+#toast{background:#302051;color:white}
+#art img{object-fit:contain}
+@media(max-width:425px){header{padding:5px}.frame nav{gap:4px}.brand{font-size:15px}.brand small{font-size:8px;letter-spacing:1px}.frame nav button{padding:5px}.frame .tools{flex-wrap:wrap;gap:3px}.frame .tools button{font-size:12px;padding:7px 5px}}
+</style></head><body>
+<img id="library" src="__dome__" alt="">
+<div class="shell"><section class="frame">
+<header><div class="brand"><img src="__flag__" alt="Lucia"><div>星盘扫雷<small>LUCIA · MINESWEEPER</small></div></div>
+<nav>
+<button title="战绩与复盘" aria-label="战绩与复盘" onclick="document.querySelector('#records').showModal()"><svg viewBox="0 0 24 24"><path d="M7 4H17V10A5 5 0 0 1 7 10Z M7 6H3Q3 12 8 12 M17 6H21Q21 12 16 12 M12 15V20 M8 20H16"/></svg><span class="nav-label">战绩</span></button>
+<button title="欣赏插画" aria-label="欣赏插画" id="showArt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M3 17L8 13L11 16L16 10L21 15"/></svg></button>
+<button title="游戏设置" aria-label="游戏设置" onclick="document.querySelector('#prefs').showModal()"><svg viewBox="0 0 24 24"><path d="M3 6H7M11 6H21M3 12H13M17 12H21M3 18H6M10 18H21"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span class="nav-label">设置</span></button>
+</nav></header>
+<main>        <div class="diff-grid" id="diffGrid">
+          <button data-diff="beginner" class="active">初级<small>9×9 · 10 雷</small></button>
+          <button data-diff="intermediate">中级<small>16×16 · 40 雷</small></button>
+          <button data-diff="expert">高级<small>30×16 · 99 雷</small></button>
+          <button data-diff="custom">自定义<small>设置行列与雷数</small></button>
+        </div>
+        <div class="custom-row" id="customRow" hidden>
+          <div><label>列</label><input id="inCols" type="number" min="5" max="30" value="12"></div>
+          <div><label>行</label><input id="inRows" type="number" min="5" max="24" value="12"></div>
+          <div><label>雷</label><input id="inMines" type="number" min="1" value="20"></div></div>
+
+        <div class="hud"><div class="stat"><div class="lab">剩余雷数</div><div class="val mines" id="hudMines">010</div></div>
+        <div class="stat"><div class="lab">用时</div><div class="val time" id="hudTime">0.0s</div></div>
+        <div class="stat"><div class="lab">当前积分</div><div class="val score" id="hudScore">0</div></div>
+        <div class="stat"><div class="lab">连击</div><div class="val combo" id="hudCombo">×0</div></div>
+      </div>
+
+<div id="boardWrap"><div id="board"></div></div>
+<div class="status" role="status" id="status"></div>
+<div class="tools"><button class="primary" id="btnNew" title="N">↻ 新一局</button><button id="btnPause">暂停</button>
+<button id="btnMark" title="M">⚑ 标记</button><button id="btnSolve" title="J">✧ 提示</button>
+<button id="btnHint"></button><button id="btnShield"></button></div>
+<footer><label class="mode"><input id="optNoGuess" type="checkbox">无猜模式</label><span>右键或长按插旗 · 点数字快速展开</span></footer>
+      <div class="replay-bar" id="replayBar" hidden>
+        <h2 style="font-size:13px;padding:0 0 8px">复盘控制</h2>
+        <div class="row">
+          <button id="rpPlay">▶ 播放</button>
+          <button id="rpPrev">⏮ 上一步</button>
+          <button id="rpNext">⏭ 下一步</button>
+          <button id="rpReset">↺ 重来</button>
+          <button id="rpSpeed">1×</button>
+          <button class="exit" id="rpExit">退出</button>
+        </div>
+        <input type="range" id="rpRange" min="0" max="1" value="0">
+        <div class="replay-meta"><span id="rpStep">0 / 0 步</span><span id="rpTime">0.0s</span></div>
+        <div class="status" id="rpStatus" style="padding:8px 0 0;text-align:left"></div>
+      </div>
+
+</main></section></div>
+<dialog id="art" aria-label="群星学院插画"><img alt="群星学院与缇娅"><button class="switch" type="button">切换插画</button><button type="button" aria-label="关闭插画">×  返回</button></dialog>
+<dialog id="records"><button class="close" onclick="this.parentNode.close()">×</button><h2>战绩与复盘</h2>      <div class="tabs">
+        <button data-tab="scores" class="active">最高分</button>
+        <button data-tab="recent">最近战绩</button>
+        <button data-tab="replays">复盘库</button>
+      </div>
+      <div class="tab-body" id="tabScores">
+        <div class="filter-row"><select id="scoreFilter">
+          <option value="all">全难度（混合排名）</option>
+          <option value="beginner">初级</option><option value="intermediate">中级</option>
+          <option value="expert">高级</option><option value="custom">自定义</option>
+        </select></div>
+        <div id="scoreList"></div>
+      </div>
+      <div class="tab-body" id="tabRecent" hidden><div id="recentList"></div></div>
+      <div class="tab-body" id="tabReplays" hidden><div id="replayList"></div></div>
+
+</dialog><dialog id="prefs"><button class="close" onclick="this.parentNode.close()">×</button><h2>游戏设置</h2>
+<label class="opt"><input id="optMotion" type="checkbox"> 翻牌动画</label>
+        <label class="opt"><input type="checkbox" id="optItems" checked> 启用道具模式（使用后积分 ×0.85）</label>
+        <label class="opt"><input type="checkbox" id="optQuestions" checked> 右键循环问号标记</label>
+        <label class="opt"><input type="checkbox" id="optSound"> 开启音效</label>
+        <div class="name-row" style="margin-top:10px"><span style="color:var(--muted);font-size:12px">署名</span><input id="inName" maxlength="12" value="玩家"></div>
+        <details>
+          <summary>计分规则</summary>
+          <p class="hint-text">积分 = 基础分 + 时间奖励 + 省步奖励 + 连击奖励 + 无道具奖励，再乘难度系数与道具系数。难度系数：初级 1、中级 2.2、高级 4。只有获胜才计分；连续 2.2 秒内翻开算连击。</p>
+        </details>
+
+<p class="hint-text">翻开全部安全格即可获胜。数字表示周围八格的雷数。相邻旗数等于数字时，点击数字会翻开未标记的格子，插错旗可能踩雷。<br>提示只标出推理结果。雷达直接翻开一格，护盾自动抵挡一次。切换无猜、道具或难度会重开。<br>N 新局　P 暂停　M 标记　J 提示　H 雷达</p></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const emit=data=>parent.postMessage({lounge:true,...data},'*');
+const DIFFS = {
+  beginner:{label:'初级',cols:9,rows:9,mines:10,weight:1},
+  intermediate:{label:'中级',cols:16,rows:16,mines:40,weight:2.2},
+  expert:{label:'高级',cols:30,rows:16,mines:99,weight:4},
+  custom:{label:'自定义',cols:12,rows:12,mines:20,weight:1.5}
+};
+const board = $('#board'), toastEl = $('#toast');
+const defaultStore = () => ({settings:{name:'玩家',sound:false,questions:true,items:false,itemsTouched:false,noguess:true},scores:[],games:[]});
+let store;
+try{
+  const raw = JSON.stringify(__STORE__);
+  store = raw ? Object.assign(defaultStore(), JSON.parse(raw)) : defaultStore();
+  store.settings = Object.assign(defaultStore().settings, store.settings || {});
+  store.scores = store.scores || []; store.games = store.games || [];
+}catch(e){ store = defaultStore(); }
+function saveStore(){ emit({store}); }
+
+let G = null, R = null, active = null, currentDiff = 'beginner', markMode = false;
+let replayData = null, replayIdx = 0, replayPlaying = false, replaySpeed = 1, replayTimer = null;
+
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>toastEl.classList.remove('show'),1900); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtTime(ms){ return (ms/1000).toFixed(1)+'s'; }
+function fmtDate(ts){ const d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function cfgOf(key){
+  const d=DIFFS[key];
+  if(key!=='custom') return {key,cols:d.cols,rows:d.rows,mines:d.mines};
+  let c=Math.max(5,Math.min(30,parseInt($('#inCols').value,10)||12));
+  let r=Math.max(5,Math.min(24,parseInt($('#inRows').value,10)||12));
+  let m=Math.max(1,Math.min(c*r-9,parseInt($('#inMines').value,10)||20));
+  return {key,cols:c,rows:r,mines:m};
+}
+function newState(cfg){
+  const total=cfg.cols*cfg.rows;
+  return {near:Array.from({length:total},(_,i)=>nbrs(i,cfg)),cfg,cols:cfg.cols,rows:cfg.rows,mineCount:cfg.mines,mines:null,nums:new Array(total).fill(0),
+    cells:new Array(total).fill(0),hinted:new Set(),revealed:0,flags:0,clicks:0,combo:0,maxCombo:0,lastDig:-1e9,
+    hints:store.settings.items?2:0,shields:store.settings.items?1:0,
+    initHints:store.settings.items?2:0,initShields:store.settings.items?1:0,itemsUsed:0,
+    status:'idle',preplaced:false,actions:[],startTs:0,pausedTotal:0,pauseStart:0,timer:null,
+    mode:'live',diffKey:cfg.key,finalMs:0,result:null,score:0,replayTime:0};
+}
+function nbrs(i,s){
+  const r=Math.floor(i/s.cols), c=i%s.cols, out=[];
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    if(!dr&&!dc)continue;
+    const nr=r+dr,nc=c+dc;
+    if(nr>=0&&nr<s.rows&&nc>=0&&nc<s.cols) out.push(nr*s.cols+nc);
+  }
+  return out;
+}
+// Only revealed numbers and proven mines are inputs. User flags are never axioms.
+function infer(s,known){
+  const groups=[],all=[];
+  let left=s.mineCount;
+  for(let i=0;i<known.length;i++){
+    if(known[i]===-1) all.push(i);
+    if(known[i]===9) left--;
+  }
+  const certain=(cells,n,why)=>cells.length&&(n===0||n===cells.length)?{cells,mine:n>0,why}:null;
+  const end=certain(all,left,'全盘剩余雷数');
+  if(end)return end;
+  const open=[],mines=[];
+  for(let i=0;i<known.length;i++){
+    if(known[i]<0||known[i]===9)continue;
+    let n=known[i],cells=[];
+    for(const j of s.near[i]){
+      if(known[j]===9)n--;
+      if(known[j]===-1)cells.push(j);
+    }
+    if(!cells.length)continue;
+    if(n===0)open.push(...cells);
+    else if(n===cells.length)mines.push(...cells);
+    else groups.push({cells,n});
+  }
+  if(open.length||mines.length)return {cells:open.length?open:mines,mine:!open.length,why:'相邻雷数'};
+  groups.push({cells:all,n:left});
+  for(const a of groups)for(const b of groups){
+    if(a.cells.length>=b.cells.length||!a.cells.every(i=>b.cells.includes(i)))continue;
+    const d=certain(b.cells.filter(i=>!a.cells.includes(i)),b.n-a.n,'两组格子的雷数差');
+    if(d)return d;
+  }
+}
+function solvableNoGuess(s,safe){
+  const k=new Int8Array(s.cells.length).fill(-1);
+  k[safe]=s.nums[safe];
+  let count=1;
+  while(count<k.length-s.mineCount){
+    const d=infer(s,k);
+    if(!d)return false;
+    for(const i of d.cells){
+      if(k[i]!==-1)continue;
+      if(s.mines.has(i)!==d.mine)return false;
+      k[i]=d.mine?9:s.nums[i];
+      if(!d.mine)count++;
+    }
+  }
+  return true;
+}
+async function startAt(s,safe){
+  s.status='placing';
+  const pool=s.cells.map((_,i)=>i).filter(i=>i!==safe&&!s.near[safe].includes(i));
+  const strict=store.settings.noguess;
+  setStatus('',strict?'正在验证无猜棋盘…':'正在布雷…');
+  let slice=performance.now();
+  for(let attempt=0;attempt<600;attempt++){
+    if(performance.now()-slice>14){
+      await new Promise(resolve=>setTimeout(resolve,8));
+      if(s!==G||active!==s||s.status!=='placing')return;
+      slice=performance.now();
+    }
+    shuffle(pool);
+    s.mines=new Set(pool.slice(0,s.mineCount));
+    s.nums.fill(0);
+    for(const m of s.mines)for(const n of s.near[m])s.nums[n]++;
+    if(strict&&!solvableNoGuess(s,safe))continue;
+    s.status='playing';startTimer(s);
+    setStatus('',strict?'✧  无猜验证通过 · 每一步都可以推理':'经典模式 · 首步安全');
+    doLive('r',safe);return;
+  }
+  s.mines=null;s.nums.fill(0);s.status='idle';
+  setStatus('lose','没有找到可验证的棋盘，未开局。请换个起点或减少雷数。');
+}
+function smartHint(){
+  if(active!==G||G.status!=='playing'||G.pauseStart)return;
+  const k=G.cells.map((v,i)=>v===1?G.nums[i]:-1);
+  for(;;){
+    const d=infer(G,k);
+    if(!d){toast('当前规则推不出下一步');return;}
+    const i=d.cells.find(j=>!d.mine||G.cells[j]!==2);
+    if(i!==undefined){
+      G.smart={[d.mine?'mines':'safe']:new Set([i])};
+      renderAll(G);
+      setStatus('',d.why+' · '+(d.mine?'红框内必有雷，请插旗':G.cells[i]===2?'绿框内是安全格，请撤旗':'绿框内可以安全翻开'));
+      return;
+    }
+    for(const j of d.cells)k[j]=9;
+  }
+}
+function nowMs(s){ const end=s.pauseStart||Date.now(); return Math.max(0,end-s.startTs-s.pausedTotal); }
+function stateTime(s){ return s.mode==='replay' ? s.replayTime : nowMs(s); }
+function startTimer(s){ s.startTs=Date.now(); s.pausedTotal=0; s.pauseStart=0; s.timer=setInterval(()=>updateHud(s),150); }
+function stopTimer(s){ if(s.timer){ clearInterval(s.timer); s.timer=null; } }
+
+/* ---------- 核心逻辑：实时与复盘共用 ---------- */
+function dig(s,i,useShield,fromHint){
+  if(s.status==='lost'||s.status==='won') return;
+  const st=s.cells[i];
+  if(st===1||st===2) return;
+  if(st===3) s.cells[i]=0; // 问号格允许左键直接翻开（经典规则），否则会把玩家卡死在"全排完却不判胜"
+  if(fromHint) s.hinted.add(i);
+  if(s.mines && s.mines.has(i)){
+    if(useShield && s.shields>0){
+      s.shields--; s.itemsUsed++; s.cells[i]=2; s.flags++; s.hinted.delete(i);
+      if(s.mode==='live'){beep('shield'); toast('护盾挡下了一颗雷！'); } return;
+    }
+    s.cells[i]=4; s.status='lost'; s.result='lose'; stopTimer(s);
+    s.finalMs=stateTime(s);
+    for(let k=0;k<s.cells.length;k++){
+      if(s.mines.has(k) && [0,3].includes(s.cells[k])) s.cells[k]=5;
+      if(!s.mines.has(k) && s.cells[k]===2) s.cells[k]=6;
+    }
+    if(s.mode==='live'){beep('lose'); } finishLive(s); return;
+  }
+  const q=[i], seen=new Set();
+  while(q.length){
+    const cur=q.pop(); if(seen.has(cur)) continue; seen.add(cur);
+    if(s.cells[cur]!==0) continue;
+    s.cells[cur]=1; s.revealed++;
+    if(s.nums[cur]===0){
+      for(const n of nbrs(cur,s)) if(s.cells[n]===0 && !(s.mines&&s.mines.has(n)) && !seen.has(n)) q.push(n);
+    }
+  }
+  const t=stateTime(s);
+  if(t-s.lastDig<=2200) s.combo++; else s.combo=1;
+  s.lastDig=t; s.maxCombo=Math.max(s.maxCombo,s.combo);
+  if(s.mode==='live')beep('dig');
+  if(s.revealed === s.cols*s.rows - s.mineCount) win(s);
+}
+function chordApply(s,i){
+  if(s.cells[i]!==1 || s.nums[i]===0) return;
+  const ns=nbrs(i,s);
+  if(ns.filter(n=>s.cells[n]===2).length !== s.nums[i]) return;
+  for(const n of ns){
+    if(s.cells[n]!==0 || s.status==='won'||s.status==='lost') continue;
+    dig(s,n, !!(s.mines&&s.mines.has(n)&&s.shields>0), false);
+  }
+}
+function applyAction(s,act){
+  const {a,i}=act;
+  s.replayTime=act.t;
+  if(a==='f'){ s.cells[i]=2; s.flags++; }
+  else if(a==='q'){ s.cells[i]=3; s.flags--; }
+  else if(a==='u'){ if(s.cells[i]===2) s.flags--; s.cells[i]=0; }
+  else if(a==='r'){ dig(s,i,false,false); }
+  else if(a==='x'){ dig(s,i,true,false); }
+  else if(a==='h'){ s.hints--; s.itemsUsed++; dig(s,i,false,true); }
+  else if(a==='c'){ chordApply(s,i); }
+}
+function doLive(a,i){
+  if(!['idle','playing'].includes(G.status)||G.pauseStart)return;
+  if(G.smart)setStatus('',store.settings.noguess?'无猜验证通过':'经典模式');
+  G.smart=null;
+  const act={t:G.status==='idle'?0:Math.round(nowMs(G)),a,i};
+  G.clicks++; G.actions.push(act);
+  applyAction(G,act);
+
+  renderAll(G,i);
+}
+function win(s){
+  s.status='won'; s.result='win'; stopTimer(s); s.finalMs=stateTime(s);
+  for(let i=0;i<s.cells.length;i++) if(s.mines.has(i)) s.cells[i]=2;
+  s.flags=s.mineCount; s.score=(s.mode==='replay'&&s.lockedScore)?s.lockedScore:calcScore(s);
+  if(s.mode==='live'){beep('win'); } finishLive(s);
+}
+function calcScore(s,ms){
+  const w=(DIFFS[s.diffKey]||DIFFS.custom).weight;
+  const sec=(ms!=null?ms:s.finalMs)/1000;
+  const par=s.mineCount*2.5+s.cols*s.rows*0.15;
+  const base=100*w;
+  const timeBonus=Math.max(0,Math.round((par-sec)*4*w));
+  const stepBonus=Math.max(0,Math.round((s.mineCount*4-s.clicks)*3*w));
+  const comboBonus=s.maxCombo*8*w;
+  const cleanBonus=(s.itemsUsed===0?100:0)*w;
+  const factor=s.itemsUsed?0.85:1;
+  return Math.max(10,Math.round((base+timeBonus+stepBonus+comboBonus+cleanBonus)*factor));
+}
+
+/* ---------- 交互 ---------- */
+function cycleFlag(i){
+  const cur=G.cells[i];
+  if(cur===0) doLive('f',i);
+  else if(cur===2) doLive(store.settings.questions?'q':'u',i);
+  else if(cur===3) doLive('u',i);
+  else return;
+  beep('flag');
+}
+function onCellClick(i){
+  if(active!==G || G.status==='lost'||G.status==='won'||G.pauseStart) return;
+  const st=G.cells[i];
+  if(markMode){ cycleFlag(i); return; }
+  if(st===0||st===3){
+    if(G.status==='idle')return startAt(G,i);
+    if(G.status==='playing')doLive(G.mines.has(i)&&G.shields>0?'x':'r',i);
+  }else if(st===1&&G.nums[i]>0)doLive('c',i);
+}
+function onCellContext(i){
+  if(active!==G || G.status==='lost'||G.status==='won'||G.pauseStart) return;
+  cycleFlag(i);
+}
+function toggleMark(){
+  markMode=!markMode;
+  $('#btnMark').classList.toggle('active',markMode);
+  $('#btnMark').textContent=markMode?'⚑ 标记中':'⚑ 标记';
+  toast(markMode?'标记模式开启：左键插旗/取消，右键依然可用':'标记模式已关闭：左键翻开格子');
+}
+function useHint(){
+  if(active!==G||G.hints<=0||G.status==='idle'||G.status==='lost'||G.status==='won'||G.pauseStart) return;
+  const pool=[]; for(let i=0;i<G.cells.length;i++) if([0,3].includes(G.cells[i]) && !G.mines.has(i)) pool.push(i);
+  if(!pool.length){ toast('没有可雷达的格子了'); return; }
+  doLive('h',pool[Math.floor(Math.random()*pool.length)]);
+  toast('雷达锁定了一处安全格');
+}
+/* ---------- 智能提示：分析当前局面 ---------- */
+function togglePause(quiet=false){
+  if(active!==G||G.status!=='playing') return;
+  clearTurns();
+  if(G.pauseStart){ G.pausedTotal+=Date.now()-G.pauseStart; G.pauseStart=0; $('#btnPause').innerHTML='暂停 <span class="k">P</span>'; if(quiet!==true)toast('已继续'); }
+  else { G.pauseStart=Date.now(); $('#btnPause').innerHTML='继续 <span class="k">P</span>'; if(quiet!==true)toast('已暂停'); }
+  $('#boardWrap').classList.toggle('paused',!!G.pauseStart);
+  updateHud(G);
+}
+function buildBoard(s){
+  active=s;
+  $('#boardWrap').classList.remove('paused');
+  $('#btnPause').textContent='暂停';
+  $('#boardWrap').scrollTo(0,0);
+  board.innerHTML='';
+  board.style.gridTemplateColumns='repeat('+s.cols+',var(--cell))';
+  const frag=document.createDocumentFragment();
+  for(let i=0;i<s.cols*s.rows;i++){
+    const b=document.createElement('button'); b.type='button'; b.className='cell'; b.dataset.i=i;
+    b.appendChild(document.createElement('span'));
+    let lp=null, sx=0, sy=0, lastFlag=0;
+    const flagNow=()=>{
+      clearTimeout(lp); lp=null;
+      if(!b.isConnected||active!==s||Date.now()-lastFlag<350)return;   // 去重：自定义长按与系统 contextmenu 双触发只算一次
+      lastFlag=Date.now();
+      onCellContext(i);
+      if(navigator.vibrate) navigator.vibrate(12);
+    };
+    b.addEventListener('contextmenu',e=>{ e.preventDefault(); if(e.pointerType==='mouse'||matchMedia('(pointer:fine)').matches)onCellContext(i); else if(lp)flagNow(); });
+    b.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse') return; lastFlag=0;
+      sx=e.clientX; sy=e.clientY;
+      clearTimeout(lp); lp=setTimeout(flagNow,300);
+    });
+    b.addEventListener('pointermove',e=>{
+      if(lp&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)){ clearTimeout(lp); lp=null; }
+    });
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(lp);lp=null;}));
+    b.addEventListener('click',()=>{ if(Date.now()-lastFlag<600) return; onCellClick(i); });
+    frag.appendChild(b);
+  }
+  board.appendChild(frag);
+  fitBoard(); renderAll(s);
+}
+
+function fitBoard(){
+ const root=document.documentElement.style;
+ const s=active,w=document.documentElement.clientWidth,h=innerHeight;
+ const mobile=w<=680,compact=h<=820||w<=1100;
+ const side=mobile?34:compact?40:52;
+ const extra=(s.diffKey==='custom'?48:0)+(s.mode==='replay'?110:store.settings.items?45:0);
+ const room=h-(mobile?314:h<=665?280:compact?328:395)-extra;
+ const width=w-16;
+ const minPitch=matchMedia('(pointer:coarse)').matches?30:22;
+ const pitch=Math.max(minPitch,Math.min(60,Math.floor((width-side)/s.cols),Math.floor(room/s.rows)));
+ const gap=pitch>=48?4:pitch>=32?3:2;
+ board.classList.toggle("dense",pitch<35);
+ const free=Math.max(0,h-(pitch*s.rows+302+extra));
+ const top=Math.max(8,Math.min(38,free*.17));
+ root.setProperty("--mobileTop",top+"px");
+ root.setProperty("--sceneHeight",Math.min(w, Math.max(w*.52,(free-top)*2.75))+"px");
+ const frame=Math.min(width,Math.max(compact?405:450,pitch*s.cols+side));
+ root.setProperty('--frame',frame+'px');
+ root.setProperty('--anchor',Math.min(50,Math.max(12,((h*16/9*.14)-(w-frame)*.23)/Math.max(1,h*16/9-w)*100))+'%');
+ $('#boardWrap').style.maxHeight=(Math.max(210,room+12,s.rows<=9?pitch*s.rows:0)+16)+'px';
+ board.style.setProperty('--gap',gap+'px');
+ board.style.setProperty('--cell',(pitch-gap)+'px');
+}
+window.addEventListener('resize',()=>{if(active)fitBoard()});
+const states=['covered','open','flag','quest','boom','mine','wrong'];
+const labels=['未翻开','空白','标旗','问号','踩雷','地雷','错旗'];
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function animateMoves(){
+ return !reducedMotion.matches && store.settings.motion!==false;
+}
+function renderCell(i,origin){
+ const el=board.children[i],s=active;
+ const st=s.cells[i], n=st===1?s.nums[i]:0;
+ const hint=s.smart?.safe?.has(i)?'hsafe':s.smart?.mines?.has(i)?'hmine':'';
+ const key=st+'-'+n+'-'+hint;
+ if(el.drawn===key)return;
+ const was=el.tileState;
+ el.tileState=st;el.drawn=key;
+ el.className='cell '+states[st]+(n?' n'+n:'')+(hint?' '+hint:'');
+ el.firstChild.textContent=n?String(n):st===3?'?':st===6?'×':'';
+ el.setAttribute('aria-label', (1+Math.floor(i/s.cols))+'行'+(1+i%s.cols)+'列，'+(n||labels[st]));
+ if(origin==null||was===st||!animateMoves())return;
+ if(st===1){
+   const dx=i%s.cols-origin%s.cols,dy=Math.floor(i/s.cols)-Math.floor(origin/s.cols);
+   // 上限约 0.5 秒，大片开局也能马上继续操作。
+   const delay=Math.min(225,Math.round(32*Math.hypot(dx,dy)));
+   el.style.setProperty('--wait',delay+'ms');
+   el.classList.add('turn');
+ }else if(st===2 && i===origin)el.classList.add('plant');
+}
+board.addEventListener('animationend',e=>{
+ if(e.animationName==='shine')e.target.classList.remove('turn');
+ if(e.animationName==='planted')e.target.closest('.cell')?.classList.remove('plant');
+});
+function clearTurns(){
+ board.querySelectorAll('.turn,.plant').forEach(el=>el.classList.remove('turn','plant'));
+}
+function renderAll(s,origin=null){
+ active=s;
+ for(let i=0;i<s.cells.length;i++)renderCell(i,origin);
+ updateHud(s);
+}
+function updateHud(s){
+  if(active!==s) return;
+  $('#hudMines').textContent=s.flags>s.mineCount?String(s.mineCount-s.flags):String(s.mineCount-s.flags).padStart(3,'0');
+  $('#hudTime').textContent=fmtTime(s.mode==='replay'?s.replayTime:(s.status==='playing'?stateTime(s):s.finalMs));
+  const ms=s.mode==='replay'?s.replayTime:(s.status==='playing'?stateTime(s):s.finalMs);
+  const preview=s.status==='won'?s.score:(s.status==='playing'||(s.mode==='replay'&&s.status!=='lost')?calcScore(s,ms):0);
+  $('#hudScore').textContent=s.status==='lost'?0:preview;
+  $('#hudCombo').textContent='×'+Math.max(0,s.combo);
+  $('#btnHint').disabled=!(s===G&&s.hints>0&&s.status==='playing'&&!s.pauseStart);
+  $('#btnShield').disabled=!(s===G&&s.shields>0&&s.status==='playing'&&!s.pauseStart);
+  // 关闭道具模式时彻底隐藏按钮与说明
+  $('#btnHint').hidden=!store.settings.items;
+  $('#btnShield').hidden=!store.settings.items;
+  const tips=document.querySelector('#itemTips'); if(tips) tips.hidden=!store.settings.items;
+  $('#btnPause').disabled=!(s===G&&s.status==='playing');
+  $('#btnSolve').disabled=!(s===G&&s.status==='playing'&&!s.pauseStart);
+  $('#btnMark').disabled=s!==G||!!s.pauseStart||s.status==='placing';
+  $('#btnHint').innerHTML='🔍 雷达 ×'+s.hints+' <span class="k">H</span>';
+  $('#btnShield').innerHTML='🛡 护盾 ×'+s.shields;
+}
+
+/* ---------- 音效 ---------- */
+let audioCtx=null;
+function beep(type){
+  if(!store.settings.sound) return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const map={dig:[520,.04],flag:[760,.05],shield:[380,.14],win:[880,.22],lose:[160,.3]};
+    const [f,d]=map[type]||map.dig;
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f,audioCtx.currentTime);
+    if(type==='win') o.frequency.linearRampToValueAtTime(1320,audioCtx.currentTime+d);
+    if(type==='lose') o.frequency.linearRampToValueAtTime(90,audioCtx.currentTime+d);
+    g.gain.setValueAtTime(.08,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+d);
+  }catch(e){}
+}
+
+/* ---------- 存档与榜单 ---------- */
+function finishLive(s){
+  if(s.mode!=='live') return;
+  const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const rec={id,diffKey:s.diffKey,cols:s.cols,rows:s.rows,mineCount:s.mineCount,mines:Array.from(s.mines||[]),
+    actions:s.actions,duration:s.finalMs,clicks:s.clicks,itemsUsed:s.itemsUsed,
+    startHints:s.initHints,startShields:s.initShields,result:s.result,
+    score:s.score,name:store.settings.name,date:Date.now(),combo:s.maxCombo};
+  store.games.unshift(rec); if(store.games.length>24) store.games.length=24;
+  if(s.result==='win'){
+    const category=s.diffKey==='custom'?'custom-'+s.cols+'-'+s.rows+'-'+s.mineCount:s.diffKey;
+    store.best=store.best||{};
+    const record=!store.best[category]||store.best[category].score<s.score;
+    if(record)store.best[category]={score:s.score,ms:s.finalMs};
+    emit({won:true,record,score:s.score});
+    store.scores.push({id,name:rec.name,score:s.score,diffKey:s.diffKey,duration:s.finalMs,date:rec.date,itemsUsed:s.itemsUsed,clicks:s.clicks,combo:s.maxCombo});
+    store.scores.sort((a,b)=>b.score-a.score);
+    if(store.scores.length>300) store.scores.length=300;
+    setStatus('win','🎉 胜利！用时 '+fmtTime(s.finalMs)+' · 得分 '+s.score+' · 最高连击 ×'+s.maxCombo);
+  }else{
+    setStatus('lose','💥 踩雷了，用时 '+fmtTime(s.finalMs)+' · 本局不计分，可到「复盘库」回看');
+  }
+  saveStore(); renderPanels();
+}
+function setStatus(cls,text){ const el=$('#status'); el.className='status'+(cls?' '+cls:''); el.textContent=text; }
+function renderPanels(){ renderScores(); renderRecent(); renderReplayList(); }
+
+function renderScores(){
+  const f=$('#scoreFilter').value;
+  const list=store.scores.filter(x=>f==='all'||x.diffKey===f).slice(0,15);
+  if(!list.length){ $('#scoreList').innerHTML='<div class="empty">暂无记录<br>赢一局就能上榜</div>'; return; }
+  let h='<table><thead><tr><th>#</th><th>玩家</th><th>难度</th><th>积分</th><th>用时</th><th>复盘</th></tr></thead><tbody>';
+  list.forEach((x,i)=>{
+    h+='<tr><td class="rank '+(i<3?'r'+(i+1):'')+'">'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+esc((DIFFS[x.diffKey]||DIFFS.custom).label)+'</td>'+
+       '<td class="num"><b>'+x.score+'</b>'+(x.itemsUsed?'<br><span class="pill">道具</span>':'<br><span class="pill g">无道具</span>')+'</td>'+
+       '<td class="num">'+fmtTime(x.duration)+'</td><td>'+(store.games.some(g=>g.id===x.id)?'<button class="mini-btn" data-replay="'+x.id+'">观看</button>':'—')+'</td></tr>';
+  });
+  $('#scoreList').innerHTML=h+'</tbody></table>';
+}
+function renderRecent(){
+  const list=store.games.slice(0,15);
+  if(!list.length){ $('#recentList').innerHTML='<div class="empty">还没有战绩<br>完成一局后自动记录</div>'; return; }
+  let h='<table><thead><tr><th>时间</th><th>难度</th><th>结果</th><th>积分</th><th>用时</th></tr></thead><tbody>';
+  list.forEach(x=>{
+    h+='<tr><td class="num">'+fmtDate(x.date)+'</td><td>'+esc((DIFFS[x.diffKey]||DIFFS.custom).label)+'</td>'+
+       '<td><span class="pill '+(x.result==='win'?'g':'r')+'">'+(x.result==='win'?'胜':'负')+'</span></td>'+
+       '<td class="num">'+x.score+'</td><td class="num">'+fmtTime(x.duration)+'</td></tr>';
+  });
+  $('#recentList').innerHTML=h+'</tbody></table>';
+}
+function renderReplayList(){
+  const list=store.games.slice(0,24);
+  if(!list.length){ $('#replayList').innerHTML='<div class="empty">暂无可复盘的棋局<br>每局操作都会自动保存</div>'; return; }
+  let h='<table><thead><tr><th>时间</th><th>难度</th><th>结果</th><th>步数</th><th></th></tr></thead><tbody>';
+  list.forEach(x=>{
+    h+='<tr><td class="num">'+fmtDate(x.date)+'</td><td>'+esc((DIFFS[x.diffKey]||DIFFS.custom).label)+'</td>'+
+       '<td><span class="pill '+(x.result==='win'?'g':'r')+'">'+(x.result==='win'?'胜':'负')+'</span></td>'+
+       '<td class="num">'+x.actions.length+'</td><td><button class="mini-btn" data-replay="'+x.id+'">复盘</button></td></tr>';
+  });
+  $('#replayList').innerHTML=h+'</tbody></table>';
+}
+
+/* ---------- 复盘 ---------- */
+function stopReplayPlay(){ replayPlaying=false; clearTimeout(replayTimer); replayTimer=null; $('#rpPlay').textContent='▶ 播放'; }
+function freshReplayState(){
+  const d=replayData;
+  const s=newState({key:d.diffKey,cols:d.cols,rows:d.rows,mines:d.mineCount});
+  s.mode='replay'; s.diffKey=d.diffKey; s.mines=new Set(d.mines); s.preplaced=true;
+  // 关键：复盘只存了雷位，必须重算每格周围雷数，否则洪泛展开会翻盘
+  s.nums=new Array(s.cols*s.rows).fill(0);
+  for(const m of s.mines) for(const n of nbrs(m,s)) s.nums[n]++;
+  s.status='playing';
+  s.hints=(d.startHints!=null?d.startHints:(store.settings.items?2:0));
+  s.shields=(d.startShields!=null?d.startShields:(store.settings.items?1:0));
+  s.clicks=0; s.finalMs=d.duration; s.score=d.score; s.lockedScore=d.result==='win'?d.score:0;
+  return s;
+}
+function startReplay(id){
+  const d=store.games.find(g=>g.id===id); if(!d){ toast('该复盘已不在记录中'); return; }
+  stopReplayPlay(); if(G){ stopTimer(G);if(G.status==='placing')G.status='idle'; }
+  $('#records').close();
+  setStatus('','正在复盘 · '+DIFFS[d.diffKey].label);
+  replayData=d; replayIdx=0;
+  R=freshReplayState();
+  buildBoard(R);
+  $('#replayBar').hidden=false;
+  $('.tools').hidden=true;$('footer').hidden=true;
+  $('#rpRange').max=String(d.actions.length);
+  $('#rpStatus').className='status';
+  $('#rpStatus').textContent='复盘准备就绪 · 结果：'+(d.result==='win'?'胜利':'失败')+' · 原得分 '+d.score;
+  setReplayIndex(0);
+  switchTab('replays');
+  toast('已载入复盘，点击播放开始');
+}
+function setReplayIndex(idx){
+  if(!replayData) return;
+  const acts=replayData.actions;
+  const prev=replayIdx;
+  replayIdx=Math.max(0,Math.min(acts.length,idx));
+  R=freshReplayState();
+  for(let k=0;k<replayIdx;k++){ R.clicks++;applyAction(R,acts[k]); }
+  $('#rpStatus').textContent='复盘中 · 原得分 '+replayData.score;
+  const forward=replayIdx===prev+1;
+  if(!forward)clearTurns();
+  renderAll(R,forward?acts[prev].i:null);
+  $('#rpRange').value=String(replayIdx);
+  $('#rpStep').textContent=replayIdx+' / '+acts.length+' 步';
+  $('#rpTime').textContent=fmtTime(R.replayTime);
+  $('#rpPrev').disabled=replayIdx===0;
+  $('#rpNext').disabled=replayIdx===acts.length;
+  if(replayIdx===acts.length){
+    const st=$('#rpStatus');
+    st.className='status '+(R.status==='won'?'win':R.status==='lost'?'lose':'');
+    st.textContent=R.status==='won'?'复盘结束：本局胜利，得分 '+R.score:R.status==='lost'?'复盘结束：本局踩雷':'复盘结束';
+  }
+}
+function replayTick(){
+  if(!replayPlaying) return;
+  if(replayIdx>=replayData.actions.length){ stopReplayPlay(); return; }
+  const acts=replayData.actions;
+  const cur=replayIdx===0?0:acts[replayIdx-1].t;
+  const nxt=acts[replayIdx].t;
+  const delay=Math.min(900,Math.max(80,(nxt-cur)/replaySpeed));
+  replayTimer=setTimeout(()=>{
+    if(!replayPlaying) return;
+    setReplayIndex(replayIdx+1);
+    replayTick();
+  },replayIdx===0?Math.min(700,delay):delay);
+}
+function exitReplay(){
+  stopReplayPlay();
+  $('#replayBar').hidden=true;
+  replayData=null; R=null; active=null;
+  startGame();
+}
+function switchTab(name){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  ['scores','recent','replays'].forEach(n=>$('#tab'+n[0].toUpperCase()+n.slice(1)).hidden=(n!==name));
+}
+
+/* ---------- 新局 ---------- */
+function startGame(){
+  emit({reset:true});
+  stopReplayPlay(); if(G) stopTimer(G);
+  $('#replayBar').hidden=true; replayData=null; R=null;
+  $('.tools').hidden=false;$('footer').hidden=false;
+  markMode=false;$('#btnMark').textContent='⚑ 标记';$('#btnMark').classList.remove('active');
+  G=newState(cfgOf(currentDiff));
+  if(currentDiff==='custom')for(const k of ['Cols','Rows','Mines'])$('#in'+k).value=G.cfg[k.toLowerCase()];
+  active=G;
+  buildBoard(G);
+  setStatus('','点击任意格开始 · '+(store.settings.noguess?'首步后验证无猜棋盘':'首步安全'));
+  $('#boardWrap').classList.toggle('paused',!!G.pauseStart);
+  updateHud(G);
+}
+
+/* ---------- 事件绑定 ---------- */
+$('#diffGrid').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-diff]'); if(!b) return;
+  currentDiff=b.dataset.diff;
+  document.querySelectorAll('#diffGrid button').forEach(x=>x.classList.toggle('active',x===b));
+  $('#customRow').hidden=currentDiff!=='custom';
+  startGame();
+});
+const motion=$('#optMotion');
+function syncMotion(){
+  motion.checked=animateMoves();motion.disabled=reducedMotion.matches;
+  if(!animateMoves())clearTurns();
+}
+syncMotion();
+motion.onchange=()=>{store.settings.motion=motion.checked;syncMotion();saveStore()};
+reducedMotion.addEventListener?.('change',syncMotion);
+let artPaused=false;
+$('#showArt').addEventListener('click',()=>{
+  if(G.status==='placing'&&active===G){toast('正在生成棋盘，请稍候');return;}
+  artPaused=active===G&&G.status==='playing'&&!G.pauseStart;
+  if(artPaused)togglePause(true);
+  if(replayPlaying)stopReplayPlay();
+  $('#art img').src=$('#library').src;
+  $('#art').showModal();
+});
+$('#art').addEventListener('click',e=>{
+  if(e.target.closest('.switch')){
+    const img=$('#art img');
+    img.src=img.src===$('#library').src?'__tea__':$('#library').src;
+  }else $('#art').close();
+});
+$('#art').addEventListener('close',()=>{
+  if(artPaused&&active===G&&G.pauseStart)togglePause(true);
+  artPaused=false;
+});
+$('#btnSolve').addEventListener('click',smartHint);
+$('#btnNew').addEventListener('click',startGame);
+$('#btnPause').addEventListener('click',togglePause);
+$('#btnHint').addEventListener('click',useHint);
+$('#btnShield').addEventListener('click',()=>toast('护盾已装备：踩到雷时会自动挡下'));
+$('#btnMark').addEventListener('click',toggleMark);
+$('#optItems').addEventListener('change',e=>{store.settings.items=e.target.checked;store.settings.itemsTouched=true;saveStore();startGame();});
+$('#optQuestions').addEventListener('change',e=>{store.settings.questions=e.target.checked;saveStore();toast(e.target.checked?'已开启问号标记':'已关闭问号标记');});
+$('#optNoGuess').addEventListener('change',e=>{store.settings.noguess=e.target.checked;saveStore();startGame();toast(e.target.checked?'无猜已开启 · 只接受验证通过的棋盘':'无猜模式已关闭：回到经典规则');});
+$('#optSound').addEventListener('change',e=>{store.settings.sound=e.target.checked;saveStore();beep('flag');});
+$('#inName').addEventListener('change',e=>{store.settings.name=e.target.value.trim()||'玩家';e.target.value=store.settings.name;saveStore();});
+['#inCols','#inRows','#inMines'].forEach(id=>$(id).addEventListener('change',()=>{ if(currentDiff==='custom') startGame(); }));
+$('#scoreFilter').addEventListener('change',renderScores);
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-replay]'); if(b) startReplay(b.dataset.replay);
+});
+$('#rpPlay').addEventListener('click',()=>{
+  if(!replayData) return;
+  if(replayPlaying){ stopReplayPlay(); return; }
+  if(replayIdx>=replayData.actions.length) setReplayIndex(0);
+  replayPlaying=true; $('#rpPlay').textContent='⏸ 暂停'; replayTick();
+});
+$('#rpPrev').addEventListener('click',()=>{stopReplayPlay();setReplayIndex(replayIdx-1);});
+$('#rpNext').addEventListener('click',()=>{stopReplayPlay();setReplayIndex(replayIdx+1);});
+$('#rpReset').addEventListener('click',()=>{stopReplayPlay();setReplayIndex(0);});
+$('#rpSpeed').addEventListener('click',()=>{
+  replaySpeed=replaySpeed===1?2:replaySpeed===2?4:replaySpeed===4?0.5:1;
+  $('#rpSpeed').textContent=replaySpeed+'×';
+});
+$('#rpRange').addEventListener('input',e=>{stopReplayPlay();setReplayIndex(parseInt(e.target.value,10));});
+$('#rpExit').addEventListener('click',exitReplay);
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||e.repeat||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea')&&!(e.target.type==='checkbox')) return;
+  const k=e.key.toLowerCase();
+  if(replayData){
+    if(k===' '){e.preventDefault();$('#rpPlay').click();}
+    else if(e.key==='ArrowRight'){e.preventDefault();$('#rpNext').click();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();$('#rpPrev').click();}
+    return;
+  }
+  if(k==='n') startGame();
+  else if(k==='p') togglePause();
+  else if(k==='h') useHint();
+  else if(k==='j') smartHint();
+  else if(k==='m') toggleMark();
+});
+
+window.addEventListener('message',e=>{
+  if(e.source===parent && e.data?.loungeTheme)document.documentElement.classList.toggle('dark',e.data.loungeTheme==='dark');
+});
+window.addEventListener('pagehide',()=>{ if(audioCtx?.state==='running')audioCtx.close(); });
+/* ---------- 启动 ---------- */
+// 一次性迁移：老版本默认开启了道具模式，现按用户偏好默认关闭（可在设置里随时打开）
+if(!store.settings.itemsTouched){ store.settings.items=false; store.settings.itemsTouched=true; saveStore(); }
+$('#inName').value=store.settings.name;
+$('#optItems').checked=store.settings.items;
+$('#optQuestions').checked=store.settings.questions;
+$('#optNoGuess').checked=!!store.settings.noguess;
+$('#optSound').checked=store.settings.sound;
+renderPanels();
+startGame();
+})();
+</script>
+</body>
+</html>

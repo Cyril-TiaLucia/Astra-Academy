@@ -1,9 +1,5 @@
 /* Academia Astrorum · illustration slots (each asset appears only once in the page). */
 :root{
- --dome:url("data:image/webp;base64,@@DOME@@");
- --study-window:url("data:image/webp;base64,@@STUDY-WINDOW@@");
- --rector:url("data:image/webp;base64,@@DEAN@@");
- --assistant:url("data:image/webp;base64,@@PUPIL@@");
  --roman:Georgia,"Times New Roman",var(--serif);
  --radius:16px;--radius-sm:10px;--signal:var(--bad);
  --bg:#faf9ff;--bg2:#ede9fc;--panel:#fff;--panel2:#f6f4ff;--rail:#fdfcff;

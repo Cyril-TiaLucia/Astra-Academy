@@ -8,7 +8,7 @@ Astra Academy 的单文件离线版。页面使用拉丁文主标和中文院名
 
 - 主题和插画槽位定义在 `theme/academy.css`，原生校徽在 `theme/crest.svg`。左上角、首页和页脚沿用同一套名称。
 - `theme/dome.webp` 与 `theme/study-window.webp` 分别用于湖畔观测楼和书房窗景。`theme/dean.webp` 是院主，`theme/pupil.webp` 是小助教。音乐学院与工作台共用 `music/tia.webp`。
-- 构建时将四张新插画与电吉他立绘各嵌入一次。页面使用系统字体，来源网址仅以可复制文本展示。更新图片后重新构建并运行视觉检查。
+- 构建时将 16 个 WebP 资源各嵌入一次，页面按需从静态数据区挂载对应图像。页面使用系统字体，来源网址仅以可复制文本展示。更新图片后重新构建并运行视觉检查。
 - [品牌改版验收记录](ACCEPTANCE-BRAND.md) 记录离线测试、版本差异和文件体积。
 
 ## 打开
@@ -33,4 +33,12 @@ Astra Academy 的单文件离线版。页面使用拉丁文主标和中文院名
 
 ## 复验
 
-构建后运行 `node tests/core.cjs` 和 `node tests/practice.cjs`。浏览器测试需要可用的 Chrome 和 Node 的 playwright 包，运行 `node tests/browser.cjs`、`node tests/workbench.cjs` 和 `node tests/brand.cjs`。测试在隔离浏览器中进行，不读取日常浏览器的存档。
+构建后运行 `node tests/core.cjs` 和 `node tests/practice.cjs`。浏览器测试需要可用的 Chrome 和 Node 的 playwright 包，运行 `node tests/browser.cjs`、`node tests/workbench.cjs`、`node tests/brand.cjs` 和 `node tests/quest.cjs`。另运行 `node tests/lounge.cjs` 验证扫雷。测试在隔离浏览器中进行，不读取日常浏览器的存档。
+
+## 背词、图鉴与休息室
+
+从侧栏进入「背词闯关」「星盘扫雷」和「星尘图鉴」。旧翻卡仍在「经典翻卡」中。请先在旧版设置页导出 JSON 再换文件，在新版设置页恢复。不同浏览器可能按文件路径隔离保存空间。
+
+- `quest/` 包含假名转换、SM-2、练习视图、题目和伴学挂件。`lounge/game.html` 改编自 Tia-Minesweeper 项目，脚本在隔离框架中运行，成绩与复盘进入同一份备份。
+- `quest/pitch.txt` 由 [Kanjium](https://github.com/mifunetoshiro/kanjium) 的 Uros O. 等贡献者整理的 [accents.txt](https://github.com/mifunetoshiro/kanjium/blob/master/data/source_files/raw/accents.txt) 经词形和读音匹配、按本站词典顺序重排而成。上游数据对象为 `adb79f07c7bfd86be1dfa0eba6b9b182c232c1d0`。此派生数据沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。空项表示未核实。
+- 详见 [本轮验收说明](ACCEPTANCE-QUEST.md)。

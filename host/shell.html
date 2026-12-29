@@ -473,14 +473,14 @@ body.studying .g-numbers small{font-size:.73rem}
 .s-judged{display:flex;justify-content:center;gap:22px}
 .s-judged .pri{padding:11px 26px}
 .s-score{display:flex;align-items:center;justify-content:center;gap:9px;min-height:53px;font-size:1rem;letter-spacing:.04em;font-weight:500;color:var(--grade);border:1px solid color-mix(in srgb,var(--grade) 27%,var(--panel));border-radius:7px;background:color-mix(in srgb,var(--grade) 4%,var(--panel));transition:background .15s}
-.s-score[data-grade="0"]{--grade:#a14434}
-.s-score[data-grade="1"]{--grade:#855f20}
+.s-score[data-grade="0"]{--grade:var(--bad)}
+.s-score[data-grade="1"]{--grade:var(--blue)}
 .s-score[data-grade="2"]{--grade:var(--accent);color:var(--accent-ink);background:var(--accent)}
 .s-score .ic{width:20px;height:20px}
 .s-score:hover{background:color-mix(in srgb,var(--grade) 14%,var(--panel))}
 .s-score[data-grade="2"]:hover{background:var(--accent2)}
-[data-theme=dark] .s-score[data-grade="0"]{--grade:#efa28b}
-[data-theme=dark] .s-score[data-grade="1"]{--grade:#dfba7d}
+[data-theme=dark] .s-score[data-grade="0"]{--grade:var(--bad)}
+[data-theme=dark] .s-score[data-grade="1"]{--grade:var(--blue)}
 .s-nav{justify-content:center;gap:clamp(25px,4.6vw,66px);padding:22px 0}
 .s-nav .s-tool{font-size:.83rem;min-width:54px}
 .s-foot{justify-content:space-between;flex-wrap:wrap;font-size:.76rem;color:var(--muted);border-top:1px solid var(--line2);padding-top:14px}
@@ -616,8 +616,8 @@ body.studying .s-paper{box-shadow:var(--lift)}
 .hx-links,.hx-actions,.hx-controls,.hx-bar,.hx-turn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .hx-links{font-size:.87rem;gap:6px 20px}.hx-links a:after{content:' ↗';font-size:.82em}
 .hx-hub{max-width:1110px;margin:0 auto}
-.hx-hero{background:#eeeafd;position:relative;isolation:isolate;overflow:hidden;padding:clamp(23px,3.2vw,48px) 4%;border-radius:6px}
-[data-theme=dark] .hx-hero{background:#332856}
+.hx-hero{background:var(--bg2);position:relative;isolation:isolate;overflow:hidden;padding:clamp(23px,3.2vw,48px) 4%;border-radius:6px}
+[data-theme=dark] .hx-hero{background:var(--bg2)}
 .hx-hero svg{position:absolute;right:5%;top:9%;height:82%;width:36%;z-index:-1}
 .hx-hero h1{font:700 clamp(1.8rem,3vw,2.8rem)/1.4 var(--serif);letter-spacing:.05em;margin:.22em 0}
 .hx-hero p{color:var(--ink);margin:0 0 20px;font-size:1rem}
@@ -753,7 +753,7 @@ body.hx-sheet #hx-book #hx-record{display:block!important;break-before:auto}
 <style id="studio-skin">
 /* 群星学院 · 检修工位 */
 @media screen{
-.hx-hero{border:1px solid #8d84542d;box-shadow:inset 0 1px #fff4,0 4px 3px -3px #52441a3b,0 14px 22px -20px #2d224abc}
+.hx-hero{border:1px solid var(--line);box-shadow:var(--shadow)}
 .hx-quick,.hx-list{box-shadow:var(--lift)}
 .hx-promo{box-shadow:var(--st-shadow);border:1px solid var(--line);border-radius:6px}
 .hx-hero svg,.hx-promo svg,.st-block{filter:drop-shadow(2px 7px 4px #36235430)}
@@ -841,16 +841,16 @@ body.hx-sheet #hx-book #hx-record{display:block!important;break-before:auto}
 .st-pindiag{padding:20px 24px;margin:24px 0;background:var(--panel);box-shadow:var(--st-shadow);border:1px solid var(--edge);border-radius:6px}
 .st-layout{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr;gap:26px;align-items:center;margin-top:22px}
 .st-pads{position:relative;padding:16px 0;isolation:isolate}
-.st-core{position:absolute;top:0;bottom:0;left:31%;right:31%;background:linear-gradient(120deg,#41534e,#273331);border-radius:6px;box-shadow:inset 2px 2px #839288,inset -2px -3px #14211f,1px 4px #14221e,4px 9px 11px #10181133;color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
-.st-core:before{position:absolute;content:"";top:10px;left:9px;width:8px;height:8px;background:#debc89;box-shadow:inset 1px 1px 3px #211a12;border-radius:100%}
+.st-core{position:absolute;top:0;bottom:0;left:31%;right:31%;background:linear-gradient(120deg,var(--hero2),var(--hero1));border-radius:6px;box-shadow:inset 2px 2px var(--accent2),inset -2px -3px var(--hero1),1px 4px var(--hero1),4px 9px 11px var(--star);color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+.st-core:before{position:absolute;content:"";top:10px;left:9px;width:8px;height:8px;background:var(--gold2);box-shadow:inset 1px 1px 3px var(--hero1);border-radius:100%}
 .st-core b{font:.9rem var(--mono);letter-spacing:.03em}
-.st-core small{color:#bdc9c4}
+.st-core small{color:var(--chip-hint)}
 .st-pads>div:not(.st-core){display:flex;justify-content:space-between;align-items:center}
 .st-pin{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:6px 0;width:31%;background:none;border:0;color:var(--ink);font:.86rem/1.5 var(--mono);cursor:pointer}
 .st-pin:last-child:not(:first-child){flex-direction:row-reverse}
-.st-pin strong{width:30px;flex:none;font-weight:600;background:linear-gradient(#e8e6da,#bdbfaf);border:1px solid #a4a697;color:#2b3632;box-shadow:0 2px #8b9085;border-radius:2px}
-.st-pin[aria-pressed=true] strong{color:#fff;background:#ab4a28;border-color:#a4401f;box-shadow:0 2px #78391f}
-.st-pin[aria-pressed=true] span{color:var(--gold);font-weight:bold}
+.st-pin strong{width:30px;flex:none;font-weight:600;background:linear-gradient(var(--panel),var(--bg2));border:1px solid var(--accent2);color:var(--ink);box-shadow:0 2px var(--accent2);border-radius:2px}
+.st-pin[aria-pressed=true] strong{color:var(--accent-ink);background:var(--accent);border-color:var(--accent);box-shadow:0 2px var(--accent2)}
+.st-pin[aria-pressed=true] span{color:var(--accent);font-weight:bold}
 .st-three .st-pin[data-v="2"]{transform:translateY(50%)}
 .st-key{background:var(--panel2);padding:16px;border:1px solid var(--line);font-size:.94rem;min-height:180px}
 .st-key h3{font-family:var(--mono);margin:.35em 0;color:var(--gold)}
@@ -4103,6 +4103,7 @@ function pageNotFound(msg){
   setCrumbs([{ t: '首页', h: '#/' }, { t: '未找到' }], '未找到页面');
 }
 function dispatch(path, parts, query){
+  if(window.astraPage?.(path))return;
   var m;
   // 首页与全局
   if (path === '/' || path === '/index.html'){ pageHome(); return; }
@@ -4922,10 +4923,12 @@ wrap('pageWorkorder',(old,id)=>{
    const bar=$('#sidebar'), brand=$('.brand small',bar);
    if(brand)brand.textContent='群星学院';
    let jp=$('a[href="#/jp"]',bar);
-   if(jp && has('jp'))jp.insertAdjacentHTML('afterend',navItem('#/jp/study','每日背词','cards',dueWordCount()||null));
-   const labels={'#/':'我的书房','#/stats':'学习统计','#/history':'最近访问','#/search':'全站搜索','#/music':'音乐学院'};
+   if(jp && has('jp'))jp.insertAdjacentHTML('afterend',navItem('#/jp/quest','背词闯关','cards',dueWordCount()||null)+navItem('#/jp/study','经典翻卡','book'));
+   const musicLink=$('a[href="#/music"]',bar)||jp;
+   if(musicLink)musicLink.insertAdjacentHTML('afterend',navItem('#/lounge','星盘扫雷','star')+navItem('#/gallery','星尘图鉴','star'));
+   const labels={'#/':'我的书房' ,'#/stats':'学习统计','#/history':'最近访问','#/search':'全站搜索','#/music':'音乐学院'};
    $$('.navitem',bar).forEach(a=>{
-     const key=a.hash,subs=['#/jp/study','#/repair/labs','#/repair/system'];
+     const key=a.hash,subs=['#/jp/quest','#/jp/study','#/repair/labs','#/repair/system'];
      if(labels[key]) $('span',a).textContent=labels[key];
      let on=key==='#/'?CUR==='/':('#'+CUR===key||('#'+CUR).startsWith(key+'/')&&(subs.includes(key)||!subs.some(k=>('#'+CUR).startsWith(k))));
      a.classList.toggle('on',on);
@@ -4960,7 +4963,7 @@ wrap('pageWorkorder',(old,id)=>{
    if(last)return {h:last.h,title:last.t,act:'继续学习',label:'上次读到'};
    const first=has('repair')&&D.textbook?.items.find(x=>x.status!=='planned'&&!S.progress['ch:'+x.id]);
    if(first)return {h:'#/repair/ch/'+first.id,title:'第 '+first.id+' 章 · '+first.title,act:'开始阅读',label:'推荐起点'};
-   if(has('jp'))return {h:'#/jp/study',title:'日语 · 每日背词',act:'开始学习',label:'推荐起点'};
+   if(has('jp'))return {h:'#/jp/quest',title:'日语 · 每日背词',act:'开始学习',label:'推荐起点'};
    return {h:'#/'+MODULES[0],title:'浏览课程与学习资料',act:'前往学院',label:'推荐起点'};
  }
  function heading(text,right=''){return '<div class="g-head"><h2>'+text+'</h2>'+right+'</div>'}
@@ -4971,7 +4974,7 @@ wrap('pageWorkorder',(old,id)=>{
  function taskList(){
    const rows=todayTasks().map(t=>{
     const h=t.h;
-    if(h==='#/jp/review')return boxLink('#/jp/study','cards','每日背词',studySummary(),'coral');
+    if(h==='#/jp/review')return boxLink('#/jp/quest','cards','每日背词',studySummary(),'coral');
     if(h.startsWith('#/repair/workorders/'))return boxLink(h,'repair','维修工单',t.main.split('：').slice(1).join('：'));
     if(h.startsWith('#/repair/ch/'))return boxLink(h,'book','教材精读',t.main.split('：').pop(),'indigo');
     if(h.startsWith('#/jp/day/'))return boxLink(h,'pen','日语复健',t.main.split('：').pop(),'ochre');
@@ -5046,7 +5049,7 @@ wrap('pageWorkorder',(old,id)=>{
    if(!j||Array.isArray(j)||typeof j!=='object')j=S.jp.garden={};
    if(!j.books||typeof j.books!=='object'||Array.isArray(j.books))j.books={};
    if(!bookName(j.level,j))j.level='ALL';
-   if(![5,10,20,30,50,100].includes(j.limit))j.limit=20;
+   if(![5,10,15,20,30,50,100].includes(j.limit))j.limit=20;
    if(j.day!==todayStr()){j.day=todayStr();j.n=0;j.next='';delete j.round;delete j.undo}
    if(!Number.isInteger(j.n)||j.n<0)j.n=0;
    return j;
@@ -5062,7 +5065,7 @@ wrap('pageWorkorder',(old,id)=>{
    $('.aa-archive',main)?.remove();
    while(main.firstChild)more.appendChild(main.firstChild);
    const j=prefs(), st=jpStats();
-   main.innerHTML='<section class="g-jp"><p class="kicker">Academia Astrorum　/　日语学院</p><h1>每日背词</h1><p>'+studySummary()+'</p>'+plan()+'<div class="btnrow"><a class="btn pri" href="#/jp/study">'+(dueWordCount()?'开始复习':j.n?'继续学习':'开始背词')+ic('arrow')+'</a><a class="btn" href="#/jp/dict">查词典</a></div></section>'+storageBanner()+countGrid()+
+   main.innerHTML='<section class="g-jp"><p class="kicker">Academia Astrorum　/　日语学院</p><h1>每日背词</h1><p>'+studySummary()+'</p>'+plan()+'<div class="btnrow"><a class="btn pri" href="#/jp/study">'+(dueWordCount()?'翻卡复习':j.n?'继续翻卡':'经典翻卡')+ic('arrow')+'</a><a class="btn" href="#/jp/dict">查词典</a></div></section>'+storageBanner()+countGrid()+
    '<div class="g-pair"><div>'+heading('学习工具')+'<div class="g-list">'+
    boxLink('#/jp/dict','book','日语词典','汉字、假名、罗马音、中文释义')+boxLink('#/jp/review','cards','间隔复习',dueWordCount()+' 词到期 · 打开复习盒','coral')+boxLink('#/jp/placement','list','词汇自测','N5 至 N1 · 仅测试抽到的词','indigo')+
    '</div></div><div>'+heading('阅读与表达')+'<div class="g-list">'+boxLink('#/jp/course','pen','复健课程','已开放 '+st.days+' 天','ochre')+boxLink('#/jp/grammar','list','语法与表达',st.grammar+' 项语法')+boxLink('#/jp/haiku','leaf','俳句鉴赏',st.haiku+' 首 · 原文与读音','coral')+boxLink('#/jp/kotoba','book','言の葉',st.kotoba?st.kotoba+' 个专题':'专题筹备中','indigo')+'</div></div></div>';
@@ -5576,5 +5579,6 @@ wrap('pageWorkorder',(old,id)=>{
 })();
 
 </script>
+@@ASTRA@@
 </body>
 </html>

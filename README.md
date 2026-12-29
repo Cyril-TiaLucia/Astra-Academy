@@ -1,12 +1,19 @@
-# 群星学院 · Astra Academy
+# Academia Astrorum · 群星学院
 
 *Per aspera ad astra.*　循此苦旅，以达群星。
 
-基于松月 V4_doubao 的离线学习平台。此次仅重构音乐学院。全站其余入口仍沿用万卷庭与吉他学院的旧称。
+Astra Academy 的单文件离线版。页面使用拉丁文主标和中文院名，内置星白与星夜两套配色，学习记录保留在当前浏览器。
+
+## 视觉资源
+
+- 主题和插画槽位定义在 `theme/academy.css`，原生校徽在 `theme/crest.svg`。左上角、首页和页脚沿用同一套名称。
+- `theme/dome.webp` 与 `theme/study-window.webp` 分别用于湖畔观测楼和书房窗景。`theme/dean.webp` 是院主，`theme/pupil.webp` 是小助教。音乐学院与工作台共用 `music/tia.webp`。
+- 构建时将四张新插画与电吉他立绘各嵌入一次。页面使用系统字体，来源网址仅以可复制文本展示。更新图片后重新构建并运行视觉检查。
+- [品牌改版验收记录](ACCEPTANCE-BRAND.md) 记录离线测试、版本差异和文件体积。
 
 ## 打开
 
-在本目录运行 `python build.py`（Python 3.9+，标准库）。双击生成的 `dist/Astra-Academy.html`，从左栏「吉他学院」进入，或在地址末尾加 `#/music`。运行时不需要服务器。移动页面前从原版「设置与数据」导出学习记录，再在新文件导入。浏览器可能按本地文件路径分别存储。导入会替换现有状态，只使用自己的可信备份。
+在本目录运行 `python build.py`（Python 3.9+，标准库）。双击生成的 `dist/Astra-Academy.html`，从左栏「音乐学院」进入，或在地址末尾加 `#/music`。运行时不需要服务器。移动页面前从原版「设置与数据」导出学习记录，再在新文件导入。浏览器可能按本地文件路径分别存储。导入会替换现有状态，只使用自己的可信备份。
 
 ## 音乐模块
 
@@ -22,8 +29,8 @@
 - `music/sound.js` 通过一个按需创建的 Web Audio 上下文播放本地合成音。清音电吉他使用 Karplus-Strong、拾音位置梳状滤波和高频衰减。切换工具或转到后台会停声。
 - `music/guitar.js` 提供指法、音阶、和弦拼写、节拍及存档校验。升降号支持常用等音，重升与重降可能简化显示。
 - `music/workbench.js` 按当前工具加载界面。进行、音色、节拍器参数、音域推荐设置和练耳记录位于 `S.music.practice`，随全站备份导入导出。
-- `music/tia.webp` 是首页柔光日系电吉他插画。构建时转为内嵌资源，运行时无额外图片请求。
+- `music/tia.webp` 是音乐学院的电吉他插画。构建时转为内嵌资源，运行时无额外图片请求。
 
 ## 复验
 
-构建后运行 `node tests/core.cjs` 和 `node tests/practice.cjs`。浏览器测试需要可用的 Chrome 和 Node 的 playwright 包，运行 `node tests/browser.cjs` 和 `node tests/workbench.cjs`。测试在隔离浏览器中进行，不读取日常浏览器的存档。
+构建后运行 `node tests/core.cjs` 和 `node tests/practice.cjs`。浏览器测试需要可用的 Chrome 和 Node 的 playwright 包，运行 `node tests/browser.cjs`、`node tests/workbench.cjs` 和 `node tests/brand.cjs`。测试在隔离浏览器中进行，不读取日常浏览器的存档。

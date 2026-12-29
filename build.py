@@ -32,6 +32,16 @@ def curriculum():
     return dict(meta=dict(module="music.guitar", version="4.2", targetChapters=50,
                           availableChapters=len(rows), fretboard=True), chapters=rows)
 
+def theme(page):
+    css = read("theme/academy.css")
+    for name in ("dome", "study-window", "dean", "pupil"):
+        picture = (ROOT / "theme" / (name + ".webp")).read_bytes()
+        css = insert(css, "@@" + name.upper() + "@@", base64.b64encode(picture).decode("ascii"))
+    crest = "".join(line.strip() for line in read("theme/crest.svg").splitlines())
+    if "'" in crest or "</script" in crest:
+        raise ValueError("Crest must be safe for an inline string")
+    return insert(insert(page, "@@THEME@@", css), "@@CREST@@", crest)
+
 def build():
     music = json.dumps(curriculum(),ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
     data = insert(read("host/data.json"), '"@@GUITAR@@"', music)
@@ -41,7 +51,7 @@ def build():
         raise ValueError("Dictionary fragments are incomplete")
     scripts = "\n".join(read(f"music/{name}.js") for name in ("core", "guitar", "sound", "workbench", "view"))
     scripts = insert(scripts, "@@TIA@@", base64.b64encode((ROOT/"music/tia.webp").read_bytes()).decode("ascii"))
-    page = insert(read("host/shell.html"), "@@MUSIC@@", scripts)
+    page = insert(theme(read("host/shell.html")), "@@MUSIC@@", scripts)
     page = insert(page, "@@CSS@@", read("music/music.css"))
     page = insert(page, "@@DATA@@", data)
     out = ROOT/"dist"/"Astra-Academy.html"

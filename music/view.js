@@ -1,3 +1,4 @@
+const academyGuitarArt = '<img class="mu-art" src="data:image/webp;base64,@@TIA@@" alt="穿学院制服抱着电吉他的缇娅">';
 /* Music presentation. The V4 router calls these three functions. */
 function pageMusic(){ AstraMusic.home(); }
 function pageMusicChapter(id){ AstraMusic.chapter(id); }
@@ -19,7 +20,6 @@ const AstraMusic = (() => {
  const select=(k,t,entries,p)=>`<label>${t}<select data-pref="${k}">${entries.map(([v,n])=>option(v,n,p[k])).join('')}</select></label>`;
  const direct=a=>a.map(v=>[v,v]);
  const checked=(c,s)=>s.answers[c.id]===c.quiz.answer;
- const art='<img class="mu-art" src="data:image/webp;base64,@@TIA@@" alt="穿学院制服抱着电吉他的缇娅">';
  function screen(body,title,sub){
    PracticeSound.stop();
    const main=$('#main');
@@ -34,7 +34,7 @@ const AstraMusic = (() => {
    const wrong=c=>s.answers[c.id]!==undefined&&!checked(c,s);
    const next=chapters.find(c=>c.id===s.last&&!done(c))||chapters.find(c=>!done(c))||chapters[0];
    const parts=[...new Set(chapters.map(c=>c.part))];
-   const root=screen(`<section class="mu-hero">${art}<small>ASTRA ACADEMY</small>
+   const root=screen(`<section class="mu-hero">${academyGuitarArt}<small>ACADEMIA ASTRORUM</small>
     <h1>音乐学院</h1><p>吉他与乐理 · ${parts.length} 个单元，${chapters.length} 章</p>
     <div class="mu-row"><a class="btn" href="${ch(next.id)}">${read===chapters.length?'重新阅读':s.last?'继续学习':'开始学习'} · ${pad(next.id)} →</a>
     <a class="btn" href="${link}/fretboard">练琴工作台</a></div></section>

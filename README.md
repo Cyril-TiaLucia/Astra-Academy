@@ -4,6 +4,13 @@
 
 Astra Academy 的单文件离线版。页面使用拉丁文主标和中文院名，内置星白与星夜两套配色，学习记录保留在当前浏览器。
 
+## 星图版
+
+- 书房的「月下回廊」全景和八张缇娅立绘均可在「星尘图鉴」直接欣赏。学院入口、课程页和学习记录采用四角星、几何星轨与拉丁文题签，支持浅色和深色。
+- 背词时，缇娅会根据题型和答题结果更换姿态。宽屏下用画框下方的箭头或菱形切换，点击人物放大。星盘按实际完成的步骤显示进度。窄屏将人物和进度合并到题目上方。
+- N1 至 N5 的新词、到期词、错词和干扰项使用所选等级。要一起复习不同等级的到期词，可在本组结束后选择「跨级复习」。旧版未完成的 JLPT 组会移出其他等级的待答词，原复习记录保留。
+- 词典沿用原有分级，N2 共 1,031 条。前 40 个新词配有专写的日中例句，其余词沿用现有例句或练习模板。听音依赖设备已安装的本地日语语音。
+
 ## 冬装版
 
 [本轮变更和验收记录](ACCEPTANCE-WINTER.md) 包含新旧存档迁移、角色设定和实测数据。
@@ -15,9 +22,9 @@ Astra Academy 的单文件离线版。页面使用拉丁文主标和中文院名
 
 ## 视觉资源
 
-- 主题和插画槽位定义在 `theme/academy.css` 与 `theme/winter.css`，原生校徽在 `theme/crest.svg`。左上角、首页和页脚沿用同一套名称。
+- `theme/academy.css`、`theme/winter.css` 和 `theme/atlas.css` 定义主题与布局，`quest/atlas.js` 管理星盘、插画和拉丁文题签，原生校徽在 `theme/crest.svg`。
 - `theme/dome.webp` 与 `theme/study-window.webp` 分别用于湖畔观测楼和书房窗景。`theme/dean.webp` 是院主，`theme/pupil.webp` 是小助教。音乐学院与工作台共用 `music/tia.webp`。
-- 构建时将 35 个 WebP 资源各嵌入一次，页面按需从静态数据区挂载对应图像。页面使用系统字体，来源网址仅以可复制文本展示。更新图片后重新构建并运行视觉检查。
+- 构建时将 44 个 WebP 资源各嵌入一次，页面按需从静态数据区挂载对应图像。页面使用系统字体，来源网址仅以可复制文本展示。更新图片后重新构建并运行视觉检查。
 - [品牌改版验收记录](ACCEPTANCE-BRAND.md) 记录离线测试、版本差异和文件体积。
 
 ## 打开
@@ -43,6 +50,8 @@ Astra Academy 的单文件离线版。页面使用拉丁文主标和中文院名
 ## 复验
 
 构建后运行 `node tests/core.cjs` 和 `node tests/practice.cjs`。浏览器测试需要可用的 Chrome 和 Node 的 playwright 包，运行 `node tests/browser.cjs`、`node tests/workbench.cjs`、`node tests/brand.cjs` 和 `node tests/quest.cjs`。另运行 `node tests/lounge.cjs` 验证扫雷，`node tests/winter.cjs` 验证桌宠、三轮闯关和维修实训。可以通过环境变量 `CHROME_BIN` 指定 Chromium 可执行文件，`ASTRA_BASELINE` 可为品牌检查指定上一版单文件路径。测试在隔离浏览器中进行，不读取日常浏览器的存档。
+
+运行 `node tests/atlas.cjs` 检查 N2 的 2,062 组同级选项、40 组例句、旧版存档、跨级复习、模拟本地朗读、无语音回退、图鉴和 360 至 2048 像素的十种视口。
 
 ## 背词、图鉴与休息室
 

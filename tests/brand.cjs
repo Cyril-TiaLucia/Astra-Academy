@@ -34,7 +34,7 @@ const views=['','repair','repair/training','jp/quest','lounge','gallery','repair
 assert.doesNotMatch(html,/\u4e07\u5377[\u5ead\u4ead]|\u677e\u6708|\u4e07\s*\u5dfb\s*\u306e\s*\u5ead|garden-v1|--mountain|--land\b|@import|@@[A-Z-]+@@/);
 const expectedArt=fs.readdirSync(path.resolve(__dirname,'../theme')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).concat('tia').sort();
 assert.deepEqual([...html.matchAll(/id="art-([a-z-]+)">UklGR/g)].map(m=>m[1]).sort(),expectedArt);
-assert(expectedArt.length>=31);
+assert(expectedArt.length>=44);
 assert(!html.includes('base64,@@'));
 assert.equal((html.match(/id="academia-astrorum"/g)||[]).length,1);
 assert.doesNotMatch(html,/<script[^>]+src=|(?:href|src)=[\\"']+https?:|url\(["']?https?:|target=[\\"']+_blank/i);
@@ -56,8 +56,8 @@ assert.doesNotMatch(html,/<script[^>]+src=|(?:href|src)=[\\"']+https?:|url\(["']
   assert.match(await p.locator('#footer').innerText(),/群星学院/);
   assert.equal(await p.evaluate(()=>D.dictionary.items.length),15000);
   const sizes=await p.evaluate(async()=>{
-   if(['--dome','--study-window','--rector','--assistant'].some(name=>getComputedStyle(document.documentElement).getPropertyValue(name)))throw Error('Inline art must be scoped');
-   if(!document.querySelector('.aa-dean').style.getPropertyValue('--rector'))throw Error('Home art not mounted');
+   if(['--dome','--study-window','--loggia','--assistant'].some(name=>getComputedStyle(document.documentElement).getPropertyValue(name)))throw Error('Inline art must be scoped');
+   if(!document.querySelector('.g-land').style.getPropertyValue('--loggia')||!getComputedStyle(document.querySelector('.g-land')).backgroundImage.includes('url('))throw Error('Home art not mounted');
    return Promise.all([...document.querySelectorAll('script[id^="art-"]')].map(async node=>{
     const img=new Image();img.src=astraArt(node.id.slice(4));await img.decode();return img.naturalWidth;
    }));
@@ -79,7 +79,7 @@ assert.doesNotMatch(html,/<script[^>]+src=|(?:href|src)=[\\"']+https?:|url\(["']
      document.documentElement.dataset.theme=theme;
      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
      const main=document.querySelector('main');
-     const blocked=[...main.querySelectorAll('.aa-dean,.aa-emblem,.mu-art,.aa-assistant')].filter(x=>getComputedStyle(x).pointerEvents!=='none');
+     const blocked=[...main.querySelectorAll('.ac-sky,.ac-tutor,.aa-emblem,.mu-art,.aa-assistant')].filter(x=>getComputedStyle(x).pointerEvents!=='none');
      return {width:document.documentElement.scrollWidth,title:document.title,
        external:document.querySelectorAll('a[href^="http"],img[src^="http"],link[href^="http"]').length,
        blocked:blocked.length,content:main.textContent.trim().slice(0,55)};

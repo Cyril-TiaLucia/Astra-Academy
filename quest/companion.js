@@ -51,7 +51,12 @@ function makeCompanion({data,art,action,help,inRound}){
    // Keep answer controls, cards and the game playable even after zoom or a scroll.
    const protectedUI=innerWidth<860||!!document.querySelector('.q-card,.q-match,#q-game,.bench-map,.s-paper,.mu-neck,.q-review,.aa-studio,.g-land,.g-jp,.mu-hero');
    if(protectedUI&&!drag&&!menu&&!v.locked){
-     const candidates=[...document.querySelectorAll('main input,main select,main iframe,main [role=button],main a,main button,main summary,.topbar,main .q-top,.q-switches,.q-stats,.q-card .steps,main .q-spelling,.q-card p,#q-hint:not(:empty),main .q-pitch,main .bench-response:not(:empty)')].map(b=>b.getBoundingClientRect()).filter(r=>r.bottom>0&&r.top<innerHeight);
+     const candidates=[...document.querySelectorAll('main input,main select,main iframe,main [role=button],main a,main button,main summary,.topbar,main .q-top,.q-switches,.q-stats,.ac-gems,.ac-caption,.ac-clock,.ac-keys,.ac-mobile,.q-card .steps,main .q-spelling,.q-card p,#q-hint:not(:empty),main .q-pitch,main .bench-response:not(:empty)')].map(b=>b.getBoundingClientRect()).filter(r=>r.bottom>0&&r.top<innerHeight);
+     const banner=document.querySelector('.g-land')?.getBoundingClientRect();
+     if(banner){
+       const edge=banner.left+banner.width*.87;
+       candidates.push(innerWidth<860?banner:{left:banner.left,right:edge,width:edge-banner.left,top:banner.top,bottom:banner.bottom});
+     }
      const clue=document.getElementById('q-clue');
      if(clue){
        const text=document.createRange();text.selectNodeContents(clue);
@@ -61,11 +66,15 @@ function makeCompanion({data,art,action,help,inRound}){
        return r.width&&r.right>l&&r.left<l+w&&r.bottom>t&&r.top<t+w;
      });
      if(overlap(left,top)){
-       const stops=[y,5,y*.12,y*.3,y*.6];
+       const stops=[y,5,y*.12,y*.3,y*.6,y*.44,y*.76];
        if(clue)stops.unshift(clue.getBoundingClientRect().top-3);
        const safe=stops.find(t=>t>=5&&t<=y&&!overlap(left,t));
-       if(safe!==undefined)top=safe;else if(!el.matches(':hover,:focus-within')&&!fold){
-         const lip=Math.min(26,w*.36);
+       if(safe!==undefined)top=safe;
+       else if(banner&&innerWidth>=860&&v.x>.85&&banner.bottom>180&&banner.top<innerHeight-w){
+         // Park against the outside of the arch, beyond the portrait and call to action.
+         top=clamp(banner.top+12,65,Math.min(y,banner.bottom-w));
+       }else if(!el.matches(':hover,:focus-within')&&!fold){
+         const lip=Math.min(24,w*.36);
          left=v.x<.5?lip-w:innerWidth-lip;
          top=stops.find(t=>t>=5&&t<=y&&!overlap(left,t))??top;
        }

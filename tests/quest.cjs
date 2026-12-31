@@ -101,7 +101,7 @@ console.log('PASS kana, SM-2, repeat insertion, detail guard');
   await act('listen');await p.waitForFunction(()=>document.querySelector('#q-zh').textContent!=='…');
   await act('hold');await act('skip');await act('desk');
   await p.evaluate(()=>{delete S.astra.round;S.jp.box['J1000580']={b:2,due:todayStr()};save()});
-  await pref('mode','gap');await act('start');assert.equal((await state()).astra.round.q.id,'J1000580');
+  await pref('book','N5');await pref('mode','gap');await act('start');assert.equal((await state()).astra.round.q.id,'J1000580');
   assert.match(await p.innerText('#q-clue'),/＿＿/);await act('cut');
   await act('desk');await p.evaluate(()=>{delete S.astra.round;save()});
   await pref('mode','hear');await act('start');assert.notEqual(await p.innerText('#q-clue'),'♪');

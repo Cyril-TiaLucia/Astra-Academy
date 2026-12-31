@@ -21,7 +21,7 @@ assert.equal(sim.detail,'a');assert.equal(sim.queue[3],'a');assert.equal(Q.submi
 delete sim.detail;sim.q={id:'b'};Q.submit(sim,'miss');assert.equal(sim.queue[2],'b');
 console.log('PASS kana, SM-2, repeat insertion, detail guard');
 (async()=>{
- const b=await chromium.launch({channel:'chrome',args:['--disable-gpu','--mute-audio']});
+ const b=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{channel:'chrome'}),args:['--disable-gpu','--mute-audio']});
  try{
   const p=await b.newPage({offline:true,viewport:{width:1280,height:920}});
   const errors=[];p.on('pageerror',err=>errors.push(String(err)));

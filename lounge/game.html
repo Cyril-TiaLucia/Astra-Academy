@@ -225,13 +225,21 @@ body:before,#library{display:none}
 .frame .diff-grid small,.k{color:var(--muted)}
 .frame button.active:not(.cell),dialog .tabs button.active,.frame #btnNew{background:#6245a9;color:white;border-color:#6245a9}
 .frame .diff-grid button.active small,.frame #btnNew .k{color:#f1ebff}
-#boardWrap,#board{background:#241e40}
-.cell:before{border:1px solid #decfff;border-radius:17%;background:linear-gradient(145deg,#d8cbff,#a496da 84%);box-shadow:inset 0 -3px 0 #8578b6}
-.cell:before{content:'✧';font-size:calc(var(--cell)*.43);color:#ffffffaa;text-shadow:none}
-.dense .cell:before,.cell:is(.flag,.mine,.boom,.wrong,.quest):before{content:''}
-.cell.open span{background:#3c325e}.cell.open span:empty{background:#2d264b}
-.cell.flag span:after{content:'⚑';color:#ffdf92}
-.cell.mine span:after,.cell.boom span:after{content:'✹';color:white}
+#board{--face:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPgogPGxpbmVhckdyYWRpZW50IGlkPSJyaW0iIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNjY2VkZmYiLz48c3RvcCBvZmZzZXQ9Ii40MiIgc3RvcC1jb2xvcj0iIzgzYWVmOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzVjNzNjMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImdsYXNzIiB4Mj0iLjMyIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzY2OGRkYSIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNDM2OWIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzg0ZjhmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cGF0aCBmaWxsPSJ1cmwoI3JpbSkiIGQ9Ik0xMCAwSDU0TDY0IDEwVjU0TDU0IDY0SDEwTDAgNTRWMTBaIi8+CjxwYXRoIGZpbGw9InVybCgjZ2xhc3MpIiBkPSJNMTEgMS41SDUzTDYyLjUgMTFWNTNMNTMgNjIuNUgxMUwxLjUgNTNWMTFaIi8+CjxwYXRoIGZpbGw9IiNhOWRmZmYiIG9wYWNpdHk9Ii4xNiIgZD0iTTIgMTFMMTEgMkg1M0w2MiAxMVYxNUwyIDM5WiIvPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNkMWU3ZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjUiIGQ9Ik0xMyA2SDUxTDU4IDEzVjUxTDUxIDU4SDEzTDYgNTFWMTNaIi8+CjxwYXRoIGZpbGw9IiNjNWU2ZmYiIG9wYWNpdHk9Ii44MiIgZD0iTTMyIDE4UTMzIDMwIDQzIDMyUTMzIDM0IDMyIDQ2UTMxIDM0IDIxIDMyUTMxIDMwIDMyIDE4Ii8+Cjwvc3ZnPgo=");--flag:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggc3Ryb2tlPSIjZmZlNmFhIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMTUgN1Y0ME05IDQwSDI0Ii8+PHBhdGggZD0iTTE2IDlRMjUgMyA0MCAxMkwzNCAxOEw0MCAyNFEyOSAxOSAxNiAyNVoiIGZpbGw9IiNmZjY5N2MiIHN0cm9rZT0iI2ZmZDJiMCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48Y2lyY2xlIGN4PSIxNSIgY3k9IjYiIHI9IjMiIGZpbGw9IiNmZmRmODciLz48L3N2Zz4K");--mine:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggc3Ryb2tlPSIjZGFlN2ZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTI0IDNWNDVNMyAyNEg0NU05IDlMMzkgMzlNOSAzOUwzOSA5Ii8+PGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iMTUuNSIgZmlsbD0iIzE3MTgzMiIgc3Ryb2tlPSIjZGFlN2ZmIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIxOSIgY3k9IjE4IiByPSI0IiBmaWxsPSIjYmJjYmZmIi8+PC9zdmc+Cg==")}
+#board.dense{--face:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPgogPGxpbmVhckdyYWRpZW50IGlkPSJyaW0iIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNjY2VkZmYiLz48c3RvcCBvZmZzZXQ9Ii40MiIgc3RvcC1jb2xvcj0iIzgzYWVmOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzVjNzNjMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImdsYXNzIiB4Mj0iLjMyIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzY2OGRkYSIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNDM2OWIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzg0ZjhmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cGF0aCBmaWxsPSJ1cmwoI3JpbSkiIGQ9Ik0xMCAwSDU0TDY0IDEwVjU0TDU0IDY0SDEwTDAgNTRWMTBaIi8+CjxwYXRoIGZpbGw9InVybCgjZ2xhc3MpIiBkPSJNMTEgMS41SDUzTDYyLjUgMTFWNTNMNTMgNjIuNUgxMUwxLjUgNTNWMTFaIi8+CjxwYXRoIGZpbGw9IiNhOWRmZmYiIG9wYWNpdHk9Ii4wOCIgZD0iTTIgMTFMMTEgMkg1M0w2MiAxMVYxNUwyIDM5WiIvPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNkMWU3ZmYiIHN0cm9rZS1vcGFjaXR5PSIuMDUiIGQ9Ik0xMyA2SDUxTDU4IDEzVjUxTDUxIDU4SDEzTDYgNTFWMTNaIi8+CjxwYXRoIGZpbGw9IiNjNWU2ZmYiIG9wYWNpdHk9Ii40OCIgZD0iTTMyIDE4UTMzIDMwIDQzIDMyUTMzIDM0IDMyIDQ2UTMxIDM0IDIxIDMyUTMxIDMwIDMyIDE4Ii8+Cjwvc3ZnPgo=")}
+
+html,body{margin:0;overflow:hidden;background:transparent}
+.frame{background:linear-gradient(137deg,color-mix(in srgb,var(--paper) 82%,transparent),var(--paper) 58%,var(--wash));border:1px solid var(--edge);box-shadow:inset 0 1px #fff4}
+.frame .diff-grid button.active,.frame #btnNew{background:linear-gradient(130deg,#7860ba,#493783);box-shadow:0 3px 6px #3d216724}
+.frame header{padding-block:10px}
+#boardWrap{max-height:none;background:#272341;border-color:#c7b69c;box-shadow:inset 0 0 10px #0f0a25,0 2px 14px #40265324}
+#board{background:#272341}
+.cell.covered:before,.cell.open.turn:before{filter:hue-rotate(21deg) saturate(.84) brightness(1.18)}
+.cell.covered:hover:before{filter:hue-rotate(24deg) brightness(1.34)}
+.cell.open span{background:#403761}.cell.open span:empty{background:#30284c}
+.frame .brand{font-size:clamp(14px,2.7vw,20px)}
+.frame .brand img{border-radius:50%}
+@media(max-width:375px){.frame .brand small{display:none}.frame .brand{letter-spacing:0}.frame .stat .val{font-size:16px}}
 #status.win{color:var(--gold)}#status.lose{color:var(--ink)}
 #toast{background:#302051;color:white}
 #art img{object-fit:contain}
@@ -239,7 +247,7 @@ body:before,#library{display:none}
 </style></head><body>
 <img id="library" src="__dome__" alt="">
 <div class="shell"><section class="frame">
-<header><div class="brand"><img src="__flag__" alt="Lucia"><div>星盘扫雷<small>LUCIA · MINESWEEPER</small></div></div>
+<header><div class="brand"><img src="__cat-ready__" alt="Lucia"><div>星盘扫雷<small>TIA &amp; LUCIA</small></div></div>
 <nav>
 <button title="战绩与复盘" aria-label="战绩与复盘" onclick="document.querySelector('#records').showModal()"><svg viewBox="0 0 24 24"><path d="M7 4H17V10A5 5 0 0 1 7 10Z M7 6H3Q3 12 8 12 M17 6H21Q21 12 16 12 M12 15V20 M8 20H16"/></svg><span class="nav-label">战绩</span></button>
 <button title="欣赏插画" aria-label="欣赏插画" id="showArt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M3 17L8 13L11 16L16 10L21 15"/></svg></button>
@@ -528,6 +536,7 @@ function doLive(a,i){
   applyAction(G,act);
 
   renderAll(G,i);
+  if(G.status==='idle'||G.status==='playing')emit({reaction:a==='f'?'flag':'think'});
 }
 function win(s){
   s.status='won'; s.result='win'; stopTimer(s); s.finalMs=stateTime(s);
@@ -630,28 +639,27 @@ function buildBoard(s){
 
 function fitBoard(){
  const root=document.documentElement.style;
- const s=active,w=document.documentElement.clientWidth,h=innerHeight;
- const mobile=w<=680,compact=h<=820||w<=1100;
- const side=mobile?34:compact?40:52;
- const extra=(s.diffKey==='custom'?48:0)+(s.mode==='replay'?110:store.settings.items?45:0);
- const room=h-(mobile?314:h<=665?280:compact?328:395)-extra;
- const width=w-16;
+ const s=active,w=document.documentElement.clientWidth;
+ // No iframe-height feedback: board size depends on available width and game mode only.
+ const padding=w<=680?44:62;
  const minPitch=matchMedia('(pointer:coarse)').matches?30:22;
- const pitch=Math.max(minPitch,Math.min(60,Math.floor((width-side)/s.cols),Math.floor(room/s.rows)));
- const gap=pitch>=48?4:pitch>=32?3:2;
- board.classList.toggle("dense",pitch<35);
- const free=Math.max(0,h-(pitch*s.rows+302+extra));
- const top=Math.max(8,Math.min(38,free*.17));
- root.setProperty("--mobileTop",top+"px");
- root.setProperty("--sceneHeight",Math.min(w, Math.max(w*.52,(free-top)*2.75))+"px");
- const frame=Math.min(width,Math.max(compact?405:450,pitch*s.cols+side));
- root.setProperty('--frame',frame+'px');
- root.setProperty('--anchor',Math.min(50,Math.max(12,((h*16/9*.14)-(w-frame)*.23)/Math.max(1,h*16/9-w)*100))+'%');
- $('#boardWrap').style.maxHeight=(Math.max(210,room+12,s.rows<=9?pitch*s.rows:0)+16)+'px';
+ const pitch=Math.max(minPitch,Math.min(s.rows<=9?49:36,Math.floor((w-padding)/s.cols)));
+ const gap=pitch>=44?4:pitch>=32?3:2;
+ const width=Math.min(w-6,Math.max(456,pitch*s.cols+padding-6));
+ root.setProperty('--frame',width+'px');
+ board.classList.toggle('dense',pitch<35);
  board.style.setProperty('--gap',gap+'px');
  board.style.setProperty('--cell',(pitch-gap)+'px');
 }
-window.addEventListener('resize',()=>{if(active)fitBoard()});
+let lastWidth;
+new ResizeObserver(entries=>{
+  const box=entries[0].target;
+  if(lastWidth!==innerWidth){lastWidth=innerWidth;if(active)fitBoard()}
+  emit({height:Math.ceil(box.getBoundingClientRect().height)+2});
+}).observe($('.shell'));
+const showModalState=()=>emit({modal:!!document.querySelector('dialog[open]')});
+document.querySelectorAll('dialog').forEach(d=>new MutationObserver(showModalState).observe(d,{attributes:true,attributeFilter:['open']}));
+window.addEventListener('resize',()=>{if(active&&lastWidth!==innerWidth){lastWidth=innerWidth;fitBoard()}});
 const states=['covered','open','flag','quest','boom','mine','wrong'];
 const labels=['未翻开','空白','标旗','问号','踩雷','地雷','错旗'];
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -749,6 +757,7 @@ function finishLive(s){
     if(store.scores.length>300) store.scores.length=300;
     setStatus('win','🎉 胜利！用时 '+fmtTime(s.finalMs)+' · 得分 '+s.score+' · 最高连击 ×'+s.maxCombo);
   }else{
+    emit({reaction:'boom'});
     setStatus('lose','💥 踩雷了，用时 '+fmtTime(s.finalMs)+' · 本局不计分，可到「复盘库」回看');
   }
   saveStore(); renderPanels();
@@ -871,7 +880,7 @@ function switchTab(name){
 
 /* ---------- 新局 ---------- */
 function startGame(){
-  emit({reset:true});
+  emit({reset:true,difficulty:currentDiff});
   stopReplayPlay(); if(G) stopTimer(G);
   $('#replayBar').hidden=true; replayData=null; R=null;
   $('.tools').hidden=false;$('footer').hidden=false;
@@ -969,6 +978,10 @@ document.addEventListener('keydown',e=>{
 });
 
 window.addEventListener('message',e=>{
+  if(e.source===parent&&e.data?.academyKey){
+    if(['n','p','m','h','j',' ','arrowleft','arrowright'].includes(e.data.academyKey.toLowerCase()))
+      board.dispatchEvent(new KeyboardEvent('keydown',{key:e.data.academyKey,bubbles:true}));
+  }
   if(e.source===parent && e.data?.loungeTheme)document.documentElement.classList.toggle('dark',e.data.loungeTheme==='dark');
 });
 window.addEventListener('pagehide',()=>{ if(audioCtx?.state==='running')audioCtx.close(); });

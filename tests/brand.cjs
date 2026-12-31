@@ -21,18 +21,25 @@ if(process.env.ASTRA_BASELINE){
    expected.splice(at,0,'href="#/music');
    expected.push('href="#/${path}','href="#/jp/dict/${x.id}');
   }
-  assert.deepEqual(actual,expected,pattern.source);
+  if(pattern.source.startsWith('href')&&actual.length===expected.length+5){
+   let cursor=0;
+   const added=actual.filter(x=>{if(x===expected[cursor]){cursor++;return false}return true});
+   assert.equal(cursor,expected.length);
+   assert.deepEqual(added,['lounge','jp/quest','repair','repair/system/safe','repair/quiz'].map(path=>'href="#/'+path));
+  }else assert.deepEqual(actual,expected,pattern.source);
  }
  console.log('PASS baseline data, internal links, routes, events and storage names');
 }
-const views=['','repair','repair/ch','repair/ch/1','repair/quiz','repair/labs','repair/workorders','repair/workorders/C11','repair/devices','repair/devices/D01','repair/system','jp','jp/study','jp/dict','jp/dict/J1542720','jp/haiku','jp/placement','jp/grammar','jp/course','jp/review','jp/kotoba','music','music/ch/1','music/fretboard',...['chords','studio','metro','ear','capo'].map(t=>'music/fretboard?tool='+t),'embedded','stats','bookmarks','fav','wrong','history','settings','search'];
+const views=['','repair','repair/training','jp/quest','lounge','gallery','repair/ch','repair/ch/1','repair/quiz','repair/labs','repair/workorders','repair/workorders/C11','repair/devices','repair/devices/D01','repair/system','jp','jp/study','jp/dict','jp/dict/J1542720','jp/haiku','jp/placement','jp/grammar','jp/course','jp/review','jp/kotoba','music','music/ch/1','music/fretboard',...['chords','studio','metro','ear','capo'].map(t=>'music/fretboard?tool='+t),'embedded','stats','bookmarks','fav','wrong','history','settings','search'];
 assert.doesNotMatch(html,/\u4e07\u5377[\u5ead\u4ead]|\u677e\u6708|\u4e07\s*\u5dfb\s*\u306e\s*\u5ead|garden-v1|--mountain|--land\b|@import|@@[A-Z-]+@@/);
-assert.equal((html.match(/id="art-[a-z-]+">UklGR/g)||[]).length,16);
+const expectedArt=fs.readdirSync(path.resolve(__dirname,'../theme')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).concat('tia').sort();
+assert.deepEqual([...html.matchAll(/id="art-([a-z-]+)">UklGR/g)].map(m=>m[1]).sort(),expectedArt);
+assert(expectedArt.length>=31);
 assert(!html.includes('base64,@@'));
 assert.equal((html.match(/id="academia-astrorum"/g)||[]).length,1);
 assert.doesNotMatch(html,/<script[^>]+src=|(?:href|src)=[\\"']+https?:|url\(["']?https?:|target=[\\"']+_blank/i);
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--disable-gpu']});
+ const browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{channel:'chrome'}),args:['--mute-audio','--disable-gpu']});
  const errors=[];
  try{
   const p=await browser.newPage({offline:true});

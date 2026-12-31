@@ -53,27 +53,48 @@ const AstraQuest=(()=>{
    throw Error('词典无法提供足够的互异选项');
  }
  function start(ids,mode,label){
-   return {queue:ids.slice(),total:ids.length,label,mode,step:0,failed:{},cleared:0,combo:0,cut:0,mistakes:0};
+   const r={queue:ids.slice(),total:ids.length,label,mode,step:0,failed:{},cleared:0,combo:0,cut:0,mistakes:0};
+   // Ongoing pre-winter rounds lack stages. Finish those with their original rules.
+   if(mode==='mix'){
+     r.stages=Object.fromEntries(ids.map(id=>[id,0]));
+     r.seen={};r.aided={};
+   }
+   return r;
  }
- // A detail is a blocking state. A duplicate click can never advance past it.
+ function kind(r,id){
+   if(r.mode!=='mix')return r.mode;
+   if(!r.stages)return ['read','gap','type','hear','dictate'][r.step%5];
+   const stage=r.stages[id],odd=Object.keys(r.stages).indexOf(id)%2;
+   return stage===1?'gap':stage===2?(odd?'dictate':'type'):(odd?'hear':'read');
+ }
+ // Keep one queue entry per word. A mistake repeats only its current stage.
  function submit(r,answer){
-   if(!r.q||r.detail||!r.queue.length)return;
+   if(!r.q||r.detail||r.q.id!==r.queue[0]||!['miss','pass','cut'].includes(answer))return;
    const id=r.queue.shift(),retry=!!r.failed[id],help=r.q.hints||0;
+   const first=r.stages?!r.seen[id]:!retry;
+   if(r.stages){r.seen[id]=true;if(help)r.aided[id]=true}
    delete r.q;r.step++;
+   const complete=answer==='cut'||(answer==='pass'&&(!r.stages||r.stages[id]===2));
    if(answer==='miss'){
      r.detail=id;r.failed[id]=true;r.combo=0;r.mistakes++;
      r.queue.splice(Math.min(r.queue.length,2+r.step%2),0,id);
    }else{
-     r.cleared++;r.combo++;
-     if(answer==='cut')r.cut++;
+     r.combo++;
+     if(complete){
+       r.cleared++;if(r.stages)r.stages[id]=3;
+       if(answer==='cut')r.cut++;
+     }else{
+       r.stages[id]++;r.queue.push(id);
+     }
    }
-   return {id,retry,grade:answer==='miss'?1:help||retry?3:5,done:r.queue.length===0};
+   const grade=r.failed[id]?1:(help||r.aided?.[id]?3:5);
+   return {id,retry,first,complete,grade,done:r.queue.length===0};
  }
  function hint(q){
    if(q.hints>=2)return false;
    if(++q.hints===2&&q.ids)q.exclude=q.ids.find(id=>id!==q.id);
    return true;
  }
- return {kana,sm2,shuffle,options,start,submit,hint};
+ return {kana,sm2,shuffle,options,start,kind,submit,hint};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=AstraQuest;

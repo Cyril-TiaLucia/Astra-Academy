@@ -1,15 +1,3 @@
-/* The right gutter is reserved for the companion, including on narrow screens. */
-:root{--chip-hint:#e2daff;--pet-width:77px}
-#app .main{padding-right:var(--pet-width)}
-#app .footer{padding-right:var(--pet-width)}
-#q-pet{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:4px;z-index:18;width:calc(var(--pet-width) - 9px);display:grid;justify-items:center;gap:4px;pointer-events:none}
-#q-pet button{padding:0;border-radius:50%;min-height:27px;width:28px;pointer-events:auto;color:var(--accent);background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow-sm);font-size:18px}
-#q-pet button[data-q=pet]{border:0;border-radius:0;background:transparent;box-shadow:none;width:100%}
-#q-pet img{width:100%;pointer-events:none;filter:drop-shadow(0 4px 3px #46248526);transform-origin:50% 100%}
-#q-pet span{font-size:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:13px 13px 2px 13px;padding:8px;line-height:1.45;box-shadow:var(--shadow-sm);max-width:100%;max-height:48vh;overflow:hidden;overflow-wrap:anywhere}
-#q-pet span:empty{display:none}
-#q-pet span:not(:empty)+button img,.won img{animation:pet-hop .46s ease}
-body:is(.modal-open,.nav-open) #q-pet{visibility:hidden}
 .q-spark{position:fixed;pointer-events:none;top:50%;left:50%;z-index:52;color:var(--accent2)}
 .q-spark i{position:absolute;animation:burst .7s ease-out forwards}
 .q-spark.slash:after{content:"";position:absolute;left:-22vw;width:44vw;height:5px;border-radius:100%;background:#fff;box-shadow:0 0 13px 4px var(--accent2);animation:slash .56s both}
@@ -101,13 +89,13 @@ body:is(.modal-open,.nav-open) #q-pet{visibility:hidden}
 #q-game{border:none;width:100%;height:clamp(730px,90vh,950px);background:transparent}
 @media(max-width:1120px){.q-lounge{display:flex;flex-direction:column}.q-lounge aside{width:100%}.q-lounge #q-host img{float:right;width:125px;margin:0 0 0 10px}.q-lounge #q-host.won img{width:56px}.q-lounge p{margin:0}.q-lounge details{font-size:.82rem}}
 @media(max-width:850px){
- :root{--pet-width:54px}
+
  .q-pref,.q-forms,.q-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
  .q-special{gap:7px}.q-special .btn{padding:11px}
  .q-lab{display:none}
 }
 @media(max-width:600px){
- :root{--pet-width:43px}
+
  .quest{gap:10px}
  .q-intro{padding:14px;min-height:128px}
  .q-intro h1{font-size:1.5rem}
@@ -124,7 +112,7 @@ body:is(.modal-open,.nav-open) #q-pet{visibility:hidden}
  .q-gallery article{padding:8px;font-size:.79rem}
  .q-lounge #q-host img{width:88px}
  #app .aa-dean{right:-4%;width:47%;height:86%}
- #q-pet span{padding:6px 8px;writing-mode:vertical-rl;max-height:55vh}
+
 }
 @media(prefers-reduced-motion:reduce){.q-spark{display:none}#q-pet img,.won img{animation:none!important}}
 @media print{#q-pet,.q-find{display:none}}

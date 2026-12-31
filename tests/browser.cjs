@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'), assert=require('node:assert/strict');
 const path=require('node:path'), url=require('node:url');
 (async()=>{
- const b=await chromium.launch({channel:'chrome',args:['--disable-gpu','--mute-audio']});
+ const b=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{channel:'chrome'}),args:['--disable-gpu','--mute-audio']});
  try {
  const p=await b.newPage({offline:true,viewport:{width:1340,height:850}});
  p.setDefaultTimeout(6000);

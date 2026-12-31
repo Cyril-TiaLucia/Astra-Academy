@@ -2858,7 +2858,7 @@ FORMS.search = function(form){ var q = form.querySelector('input').value.trim();
  * ============================================================ */
 function repairTabs(active){
   var tabs = [
-    ['ch', '教材', '#/repair/ch'], ['quiz', '题库', '#/repair/quiz'], ['devices', '器件库', '#/repair/devices'],
+    ['training', '实战认图', '#/repair/training'], ['ch', '教材', '#/repair/ch'], ['devices', '器件库', '#/repair/devices'],
     ['workorders', '维修台工单', '#/repair/workorders'], ['labs', '交互实验室', '#/repair/labs']
   ];
   return '<nav class="pill-tabs" aria-label="维修学院导航">' + tabs.map(function(t){ return '<a class="' + (active === t[0] ? 'on' : '') + '" href="' + t[2] + '">' + t[1] + '</a>'; }).join('') + '</nav>';
@@ -4771,8 +4771,8 @@ window.pageRepair=function(){
  mainView('维修学院','<div class="st-title aa-studio"><div><small>Academia Astrorum　/　维修学院</small><h1>服务器维修工位</h1></div>'+A('system/record','工位记录单 ↗','btn sm')+'</div>'+tabs+
  '<div class="st-machine"><div class="st-plate">'+tray()+'<span>HGX　 /　 八卡底板示意</span></div><div class="st-menu"><div class="st-top"><h2>今天接到什么故障？</h2><small>实训 '+done+' / 8</small></div><p>选择一台模拟故障机，自己决定取证顺序。</p><div class="st-faults">'+cases.map(c=>A(tilePath(c),'<i>'+cin(c.i+1)+'</i>'+c.name+'<b>'+(progress(c).done?'✓':'↗')+'</b>')).join('')+'</div></div></div>'+
  '<div class="hx-promo"><div><div class="hx-kicker">工位手册　/　HGX H100 · H800</div><h2>'+A('system','整机检修与测量')+'</h2><div class="hx-links">'+A('system/meter','万用表怎么接')+A('system/logs','取证命令')+A('system/fabric','NVLink 查询')+'</div></div>'+A('system','打开手册　→','btn pri sm')+'</div>'+
- '<div class="st-routes">'+row('devices','器件图鉴',items.length+' 种','查型号、对照封装与引脚')+row('workorders','维修台工单',D.workorders.items.length+' 份','从现象找证据，核对诊断')+row('ch','维修教材',m.length+' 章','从电路到上电时序')+row('labs','交互实验',D.experiments.length+' 项','调参数，看波形和误差')+row('quiz','题库练习',D.questions.items.length+' 题','按章练习与错题重做')+row('system/safe','开盖前的检查','安全','查隔离、验电与复原顺序')+'</div>'+
- '<div class="st-tools"><strong>测量复算</strong>'+tools.map(t=>A('calc/'+t.id,t.name+' ↗')).join('')+'</div>'+
+ '<div class="st-routes">'+row('devices','器件图鉴',items.length+' 种','查型号、对照封装与引脚')+row('workorders','维修台工单',D.workorders.items.length+' 份','从现象找证据，核对诊断')+row('ch','维修教材',m.length+' 章','从电路到上电时序')+row('labs','交互实验',D.experiments.length+' 项','调参数，看波形和误差')+row('training','实战认图','5 张图','找部件、辨外观、判故障')+row('system/safe','开盖前的检查','安全','查隔离、验电与复原顺序')+'</div>'+
+ '<details class="bench-archive"><summary>理论题与复算工具归档</summary><div class="st-tools">'+A('quiz','理论题库 · '+D.questions.items.length+' 题')+tools.map(t=>A('calc/'+t.id,t.name+' ↗')).join('')+'</div></details>'+
  '<div class="st-reading"><h2>跟着一条故障线学习</h2>'+[
  ['一块板上多处蜂鸣','ch/8','labs/short-branch','workorders/C20'],
  ['上电了，复位没释放','ch/20','labs/power-sequence','workorders/C24'],
@@ -4962,7 +4962,7 @@ wrap('pageWorkorder',(old,id)=>{
    const last=S.history.find(x=>/^#\/(jp|repair|embedded|music)\//.test(x.h)&&has(x.h.split('/')[1])&&typeof x.t==='string'&&x.t);
    if(last)return {h:last.h,title:last.t,act:'继续学习',label:'上次读到'};
    const first=has('repair')&&D.textbook?.items.find(x=>x.status!=='planned'&&!S.progress['ch:'+x.id]);
-   if(first)return {h:'#/repair/ch/'+first.id,title:'第 '+first.id+' 章 · '+first.title,act:'开始阅读',label:'推荐起点'};
+   if(first)return {h:'#/repair/training',title:'维修学院 · 认识机头',act:'开始认图',label:'推荐起点'};
    if(has('jp'))return {h:'#/jp/quest',title:'日语 · 每日背词',act:'开始学习',label:'推荐起点'};
    return {h:'#/'+MODULES[0],title:'浏览课程与学习资料',act:'前往学院',label:'推荐起点'};
  }
@@ -5007,12 +5007,12 @@ wrap('pageWorkorder',(old,id)=>{
    let h=storageBanner()+'<section class="g-land"><div class="aa-dean" aria-hidden="true"></div><div class="g-date">'+dt+'　·　'+e(greeting())+'，Master</div><h1 lang="la">Academia Astrorum</h1><div class="aa-sub">群星学院</div><div class="aa-motto"><i lang="la">Per aspera ad astra.</i> 循此苦旅，以达群星。</div>'+
      '<p>'+e(ct.label)+'　'+e(ct.title)+'</p><a href="'+e(ct.h)+'" class="btn pri">'+e(ct.act)+ic('arrow')+'</a></section>';
    h+=heading('学院一览',link('stats','学习统计'))+'<div class="g-shelf">'+
-     tile('repair','维修学院',(D.textbook?.items.filter(x=>x.status!=='planned').length||0)+' 章 · '+(D.questions?.items.length||0)+' 道题','进入')+
+     tile('repair','维修学院','5 张板图 · 21 张图卡','进入')+
      tile('jp','日语学院',num(D.dictionary?.items.length)+' 词','进入')+
      tile('music','音乐学院',D.guitar?.chapters?.length?D.guitar.chapters.length+' 章':'课程筹备中','查看')+
      tile('embedded','嵌入式学院',D.embedded?.chapters?.length?D.embedded.chapters.length+' 章':'课程筹备中','查看')+'</div>';
    h+='<div class="g-pair"><div>'+heading('今日学习',link('history','最近访问'))+'<div class="g-list">'+taskList()+'</div></div>'+verse()+'</div>';
-   let quick=[...(has('repair')?['repair/ch 教材目录','repair/quiz 题库练习','repair/workorders 维修台工单','repair/devices 器件库','repair/labs 交互实验室']:[]),
+   let quick=[...(has('repair')?['repair/ch 教材目录','repair/training 实战认图','repair/workorders 维修台工单','repair/devices 器件库','repair/labs 交互实验室']:[]),
      ...(has('jp')?['jp/dict 日语词典','jp/review 间隔复习','jp/haiku 俳句','jp/course 复健课程','jp/grammar 语法']:[])];
    if(quick.length)h+='<details class="g-more"><summary>全部快捷入口</summary><div class="g-links">'+quick.map(x=>link(...x.split(' '))).join('')+'</div></details>';
    main.innerHTML=h;setCrumbs([{t:'我的书房'}],'我的书房');

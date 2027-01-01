@@ -1,0 +1,73 @@
+/* Tia, the book and star */
+#app .brand .mark{width:53px;height:56px;flex-basis:53px;filter:drop-shadow(0 3px 4px #42267920)}
+#app .brand{gap:5px;padding-inline:0}
+#app .brand b{font-size:.9rem}
+#app .g-land{background:linear-gradient(90deg,#18132d99,#19132f66 38%,transparent 66%),var(--loggia) var(--nx,66%) top/cover no-repeat,#292748;isolation:isolate}
+#app .g-land:is([data-scene=flos],[data-scene=noctis]){--nx:68%}
+#app .g-land[data-scene=aurora]{--nx:78%}
+#app .g-land[data-scene=nix]{--nx:73%}
+.nova-slides{position:absolute;bottom:19px;right:25px;display:flex;align-items:center;justify-content:center;border:1px solid #ffe7b566;border-radius:28px;padding:1px 4px;color:#fff;line-height:1;background:#1c15289e;backdrop-filter:blur(8px);text-shadow:none}
+.nova-slides button{border:0;background:none;color:inherit;font:22px/1 var(--roman);width:29px;height:29px;cursor:pointer;display:grid;place-items:center;padding:0;border-radius:50%}
+.nova-slides button:hover{background:#ffffff26}
+.nova-slides button.pip{width:19px}
+.nova-slides .pip:before{content:"";width:6px;height:6px;transform:rotate(45deg);border:1px solid #fff8e4}
+.nova-slides .pip[aria-pressed=true]:before{background:#f6d790;border-color:#f6d790;box-shadow:0 0 8px #ffd581ab}
+.nova-slides span{font-size:.72rem;letter-spacing:.13em;margin-inline:3px 10px}
+.ac-gems{flex-wrap:wrap}
+.ac-gems button{width:clamp(16px,1.5vw,23px)}
+.ac-open img[src]{animation:nova-reveal .23s ease-out}
+@keyframes nova-reveal{from{opacity:.55}to{opacity:1}}
+#q-pet{z-index:36}
+#q-pet .pet-stage{display:block;position:relative;overflow:hidden;height:100%;width:100%;pointer-events:none;transform-origin:center 90%;filter:drop-shadow(0 4px 3px #44286c40)}
+#q-pet .pet-stage img{display:block;position:absolute;width:700%;height:600%;max-width:none;max-height:none;filter:none;object-fit:fill;animation:none!important;transform:none;pointer-events:none}
+#q-pet.dragging .pet-stage{transform:rotate(-6deg) translateY(3px)}
+#q-pet [role=status]:not(:empty)+button .pet-stage{animation:pet-hop .36s ease-out}
+#pet-menu{max-height:min(660px,94dvh);overflow-y:auto}
+#pet-menu .pet-actions summary{font-size:.8rem;cursor:pointer;color:var(--accent);margin-bottom:8px}
+#pet-menu .pet-credit{color:var(--muted);display:block;font:11px/1.4 var(--sans);text-align:center;margin-top:10px}
+#pet-menu .pet-tools{margin-top:5px}
+#q-pet:not(:hover,:focus-within) :is(.pet-more,[data-q=fold]){opacity:.35}
+.xn-tune{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);background:var(--panel);color:var(--accent);font-size:.83rem;min-height:30px;padding:4px 12px;border-radius:24px;cursor:pointer}
+.xn-tune:hover{border-color:var(--ac-brass);color:var(--ink)}
+#app .q-switches{gap:6px 16px;align-items:center}
+.xn-loading{display:block;font-size:.8rem;color:var(--accent);text-align:center}
+#xn-dialog{color:var(--ink);background:var(--panel);margin:auto;padding:0;width:min(470px,94vw);max-height:92dvh;border:1px solid var(--ac-rule);box-shadow:0 15px 95px #15112a4d;border-radius:22px;overscroll-behavior:contain;scrollbar-width:thin}
+#xn-dialog::backdrop{background:#130c2f80;backdrop-filter:blur(4px)}
+#xn-dialog header{position:relative;background:radial-gradient(ellipse at 76% 85%,#9285ab 0%,#403355 38%,#25203f 93%);overflow:hidden;color:white;padding:21px 24px 17px}
+#xn-dialog header :is(small,p,h2){position:relative;z-index:1;margin:0;color:inherit;line-height:1.5}
+#xn-dialog header small{color:#e8cf99;font:11px var(--ac-script);letter-spacing:.18em}
+#xn-dialog header h2{font-weight:500;letter-spacing:.07em;font-size:1.4rem}
+#xn-dialog header p{font-size:.8rem;color:#f1e8ff}
+#xn-dialog header img{position:absolute;width:38%;height:133%;right:6%;top:3%;object-fit:contain;object-position:top center}
+#xn-dialog button{border:1px solid var(--line);background:var(--panel2);color:var(--accent);border-radius:10px;padding:7px 11px;cursor:pointer;font-size:.86rem}
+#xn-dialog button:hover{border-color:var(--accent)}
+#xn-dialog .pri{background:var(--accent);color:var(--accent-ink)}
+#xn-dialog header button{position:absolute;right:12px;top:12px;border-radius:50%;padding:0;width:30px;height:30px;font-size:19px;background:#20183b70;color:#fff;border-color:#fff5}
+#xn-dialog section{padding:17px 23px;display:grid;gap:11px;font-size:.86rem}
+.xn-label{display:grid;gap:6px}
+#xn-dialog :is(select,input:not([type])){width:100%;min-width:0;padding:9px 11px;background:var(--panel2);border-radius:8px;border:1px solid var(--line);color:var(--ink)}
+#xn-dialog input{accent-color:var(--accent);min-width:0}
+.xn-range{display:grid;grid-template-columns:6em minmax(0,1fr) 4.6em;align-items:center}
+.xn-range output{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent)}
+.xn-row,.xn-opt{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.xn-opt label{display:flex;gap:3px;align-items:center;cursor:pointer}
+.xn-row button:last-child{margin-left:auto}
+#xn-status,.xn-help,.xn-opt{color:var(--muted);line-height:1.55;font-size:.77rem}
+#xn-dialog input[type=range]{width:100%;padding:0}
+#xn-dialog .xn-row button{min-width:58px}
+#xn-dialog section>*{min-width:0}
+#app .s-options{flex-wrap:wrap}
+#app .ac-progress .ac-mobile{mask-image:linear-gradient(90deg,transparent,#000 16% 86%,transparent)}
+@media(max-width:760px){
+ #app .g-land{padding-bottom:50px;--nx:73%}
+ #app .g-land[data-scene=aurora]{--nx:78%}
+ #app .g-land[data-scene=nix]{--nx:73%}
+ #app .g-land:is([data-scene=flos],[data-scene=noctis]){--nx:70%}
+ .nova-slides{bottom:10px;right:13px}
+ .nova-slides span{display:none}
+ #app .q-switches{font-size:.76rem;gap:8px}
+ #app .xn-tune{padding-inline:8px;font-size:.76rem}
+ #xn-dialog section{padding:13px;gap:9px}
+}
+@media(prefers-reduced-motion:reduce){.ac-open img,#q-pet .pet-stage{animation:none!important}}
+.reduce-motion .ac-open img,.reduce-motion #q-pet .pet-stage{animation:none!important}

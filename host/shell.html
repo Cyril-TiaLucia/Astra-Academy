@@ -5142,19 +5142,17 @@ wrap('pageWorkorder',(old,id)=>{
  const dueNow=()=>dueIds().filter(found).sort((a,b)=>S.jp.box[a].due.localeCompare(S.jp.box[b].due));
  function plan(){
    const j=prefs();
-   return '<div class="s-options">'+act('books',ic('book')+e(bookName(j.level,j))+ic('down'))+act('prefs','每天 '+j.limit+' 词'+ic('down'))+'</div>';
+   return '<div class="s-options">'+Xingnai.btn+act('books',ic('book')+e(bookName(j.level,j))+ic('down'))+act('prefs','每天 '+j.limit+' 词'+ic('down'))+'</div>';
  }
  let current='',reveal=false,pending=-1,player=0,showKana=false,lastTouch=null,touchBlock=0;
  function stopAuto(){clearTimeout(player);player=0}
- function silence(){if('speechSynthesis' in window)speechSynthesis.cancel()}
+ function silence(){Xingnai.stop()}
  function speak(){
    const w=dictById(current);
    if(!w)return;
-   const v=window.speechSynthesis?.getVoices().find(v=>v.localService&&/^ja(?:[-_]|$)/i.test(v.lang));
-   if(!v){showKana=true;if(CUR==='/jp/study')study();toast('未检测到本机日语语音，已显示假名。',2700);return}
-   silence();const a=new SpeechSynthesisUtterance(w.kana||w.word);a.voice=v;a.lang='ja-JP';a.rate=.88;
-   a.onerror=ev=>{if(!['interrupted','canceled'].includes(ev.error))toast('本机语音不可用')};
-   speechSynthesis.speak(a);
+   if(!Xingnai.speak(w.kana||w.word,1,'ja',bad=>{if(bad)toast('音色不可用，请在星奈调音中试听。')})){
+     showKana=true;if(CUR==='/jp/study')study();toast('未检测到本机日语语音，已显示假名。',2700);
+   }
  }
  on('g-say',()=>{stopAuto();speak();study()});
  function changeCard(){stopAuto();silence();current='';pending=-1;showKana=reveal=false}

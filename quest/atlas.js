@@ -42,9 +42,39 @@ const Firmament=(()=>{
  </svg>`;
  const portraits=[
   ['auris','侧耳倾听'],['lumen','星光讲义'],['penna','羽笔与墨水'],['orbis','掌中星辰'],
-  ['vitrum','镜片之后'],['poculum','茶歇'],['stella','授星礼'],['cantus','八音盒']
+  ['vitrum','镜片之后'],['poculum','茶歇'],['stella','授星礼'],['cantus','八音盒'],
+  ['bravo','默许'],['curiosa','再思量'],['gaudia','一颗星'],['iterum','托腮']
  ];
- const collection=[['loggia','缇娅 · 月下回廊',0],...portraits.map(([id,t])=>[id,'缇娅 · '+t,0])];
+ const scenes=[['aurora','晨光书库'],['nix','雪桥极光'],['flos','紫藤初绽'],['noctis','夜曲'],['loggia','月下回廊']];
+ let landscape=-1;
+ function panorama(home){
+   if(landscape<0){
+     let last=-1;
+     try{last=scenes.findIndex(a=>a[0]===localStorage.getItem('astrorum.panorama'))}catch{}
+     landscape=(last+1)%scenes.length;
+   }
+   const nav=document.createElement('nav');
+   nav.className='nova-slides';nav.setAttribute('aria-label','书房画卷');
+   nav.innerHTML='<button data-move="-1" aria-label="上一幅画卷">‹</button><span aria-live="polite"></span>'+
+    scenes.map(([id,name],i)=>`<button class="pip" data-at="${i}" title="${name}" aria-label="${name}"></button>`).join('')+
+    '<button data-move="1" aria-label="下一幅画卷">›</button>';
+   home.append(nav);
+   function show(n){
+     landscape=(n+scenes.length)%scenes.length;
+     const [id,name]=scenes[landscape];
+     try{localStorage.setItem('astrorum.panorama',id)}catch{}
+     home.dataset.scene=id;
+     home.style.setProperty('--loggia','url("'+asset(id)+'")');
+     nav.querySelector('span').textContent=name;
+     nav.querySelectorAll('.pip').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===landscape)));
+   }
+   nav.onclick=ev=>{
+     const b=ev.target.closest('button');if(!b)return;
+     show(b.dataset.move?landscape+Number(b.dataset.move):Number(b.dataset.at));
+   };
+   show(landscape);
+ }
+ const collection=[...scenes.map(([id,t])=>[id,'缇娅 · '+t,0]),...portraits.map(([id,t])=>[id,'缇娅 · '+t,0])];
  // Keep the large transparent paintings out of the repeatedly parsed card markup.
  const sources=new Map();
  function asset(key){
@@ -59,14 +89,15 @@ const Firmament=(()=>{
  }
  const picture=(key,alt='',className='')=>`<img class="${className}" alt="${alt}" src="${asset(key)}" decoding="async" draggable="false">`;
  function pose(q,r){
-   if(r.detail)return 'vitrum';
-   if(r.feedback)return 'stella';
+   if(r.detail)return r.repeatMiss?'iterum':'curiosa';
+   if(r.feedback)return r.combo%3?'bravo':'gaudia';
    if(q.hints)return 'lumen';
    return ({read:'lumen',hear:'auris',type:'penna',dictate:'auris',gap:'vitrum'})[q.kind]||'orbis';
  }
  const script=[
    '先听完这一遍，再选也来得及。','读懂词义，再看选项。','动笔吧，我在看。','今天从哪一页开始？',
-   '看前后文，留意搭配。','喝口茶，稍微歇一下。','这一颗星，归你了。','跟着声音，把读音记下来。'
+   '看前后文，留意搭配。','喝口茶，稍微歇一下。','这一颗星，归你了。','跟着声音，把读音记下来。',
+   '嗯，答对了。','看看前后的词，想想它的用法。','这一颗星，替你收着。','又是这个词。慢一点，我等你。'
  ];
  function quote(i){
    return `<span>${script[i]}</span>`;
@@ -103,6 +134,20 @@ const Firmament=(()=>{
    el.querySelector('.ac-open').innerHTML=picture(portraits[i][0],'缇娅 · '+portraits[i][1],'ac-figure');
    el.querySelectorAll('.ac-gems button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
  });
+ function react(key){
+   const el=root.querySelector('.ac-portrait'),mobile=root.querySelector('.ac-mobile');
+   if(!el)return;
+   const index=portraits.findIndex(a=>a[0]===key),origin=Number(el.dataset.origin);
+   const set=i=>{
+     const [id,name]=portraits[i];el.dataset.index=i;
+     el.querySelector('.ac-caption div').innerHTML=quote(i);
+     el.querySelector('.ac-open').innerHTML=picture(id,'缇娅 · '+name,'ac-figure');
+     el.querySelectorAll('.ac-gems button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+     if(mobile)mobile.src=asset(id);
+   };
+   set(index);
+   setTimeout(()=>{if(el.isConnected&&Number(el.dataset.index)===index)set(origin)},1700);
+ }
  function lesson(r,top,stats,controls,content){
    const q=r.q,kind=q?.kind||'',count=r.total;
    const progress=r.stages?r.cleared*3+r.queue.reduce((sum,id)=>sum+r.stages[id],0):r.cleared;
@@ -133,7 +178,7 @@ const Firmament=(()=>{
    const home=root.querySelector('.g-land');
    if(home){
      home.querySelector('.aa-dean')?.remove();
-     home.style.setProperty('--loggia','url("'+asset('loggia')+'")');
+     panorama(home);
      home.insertAdjacentHTML('afterbegin','<span class="ac-filigree">'+ornament+'</span>');
    }
    for(const [key,pic,latin] of [['repair','lab','Officina'],['jp','lumen','Lingua Iaponica'],['music','tia','Musica'],['embedded','vitrum','Technica']]){
@@ -141,9 +186,9 @@ const Firmament=(()=>{
      if(tile)tile.insertAdjacentHTML('afterbegin',picture(pic,'','ac-tutor')+`<i lang="la">${latin}</i>`);
    }
    const headings={
-     '/stats':['stella','Studia'], '/history':['penna','Memoria'], '/fav':['poculum','Thesaurus'], '/bookmarks':['penna','Signa'],
-     '/wrong':['vitrum','Repetitio'], '/settings':['orbis','Ordo'], '/search':['lumen','Quaere'], '/jp/dict':['vitrum','Lexicon'],
-     '/jp/haiku':['poculum','Poesis'], '/jp/course':['penna','Lectiones'], '/jp/grammar':['lumen','Grammatica'], '/jp/placement':['vitrum','Examen'],
+     '/stats':['gaudia','Studia'], '/history':['penna','Memoria'], '/fav':['bravo','Thesaurus'], '/bookmarks':['penna','Signa'],
+     '/wrong':['curiosa','Repetitio'], '/settings':['orbis','Ordo'], '/search':['lumen','Quaere'], '/jp/dict':['vitrum','Lexicon'],
+     '/jp/haiku':['poculum','Poesis'], '/jp/course':['penna','Lectiones'], '/jp/grammar':['iterum','Grammatica'], '/jp/placement':['vitrum','Examen'],
      '/jp/review':['auris','Repetitio'], '/repair/ch':['penna','Libri'], '/repair/labs':['vitrum','Experimenta'],
      '/repair/devices':['lab','Instrumenta'], '/repair/workorders':['penna','Opera'], '/repair/quiz':['vitrum','Examen']
    };
@@ -159,5 +204,5 @@ const Firmament=(()=>{
      if(k&&!k.querySelector('*'))k.innerHTML=`<span class="ac-faculty" lang="la">${lone} ${t}</span>`;
    }
  }
- return {collection,lesson,desk,install,ornament,lone};
+ return {collection,lesson,desk,install,ornament,lone,react,asset};
 })();

@@ -104,8 +104,8 @@ const pageURL=url.pathToFileURL(path.join(root,'dist/Astra-Academy.html')).href;
  await p.setViewportSize({width:1600,height:960});await p.evaluate(()=>document.documentElement.dataset.theme='light');
  await snap('home');
  assert(await p.evaluate(async()=>{const h=document.querySelector('.g-land');const url=h.style.getPropertyValue('--loggia').slice(5,-2);const img=new Image();img.src=url;await img.decode();return img.naturalWidth>1500}));
- await go('gallery');await p.waitForSelector('.q-gallery article');assert.equal(await p.locator('.q-gallery article').count(),27);
+ await go('gallery');await p.waitForSelector('.q-gallery article');assert.equal(await p.locator('.q-gallery article').count(),35);
  assert.deepEqual(errors,[]);
- console.log('PASS 10 viewports from 360 to 2048, artwork clearance and control access, panorama, 27 gallery entries, no network or script errors');
+ console.log('PASS 10 viewports from 360 to 2048, artwork clearance and control access, panorama, 35 gallery entries, no network or script errors');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

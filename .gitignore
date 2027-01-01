@@ -9,3 +9,7 @@ __pycache__/
 *.bak
 .DS_Store
 Thumbs.db
+
+/voice/HachiMic/
+/voice/*.html
+*.voice

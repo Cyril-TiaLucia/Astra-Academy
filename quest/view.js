@@ -4,6 +4,9 @@
  const Q=AstraQuest,W=AstraWords,e=esc,main=document.getElementById('main');
  const one=(sel,root=document)=>root.querySelector(sel),items=D.dictionary.items;
  const art=window.astraArt=name=>'data:image/webp;base64,'+document.getElementById('art-'+name).textContent;
+ const badge=art('draco');
+ BRAND_MARK='<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><image href="'+badge+'" width="100" height="100"/></svg>';
+ const icon=document.createElement('link');icon.rel='icon';icon.href=badge;document.head.append(icon);
  const picture=(id,alt='',cls='')=>`<img class="${cls}" src="${art(id)}" alt="${e(alt)}" decoding="async">`;
  const action=(cmd,label,cls='',attrs='')=>`<button type="button" class="btn ${cls}" data-q="${cmd}" ${attrs}>${label}</button>`;
  const link=(path,text,cls='')=>`<a class="btn ${cls}" href="#/${path}">${text}</a>`;
@@ -100,24 +103,10 @@
  }
  let screen='desk',draft='',indices=[],studyClock=0,listen=null,pairs=null,reading=false;
  let pitch;
- const local=lang=>window.speechSynthesis?.getVoices().find(v=>v.localService&&new RegExp('^'+lang+'([-_]|$)','i').test(v.lang));
- let spoken=0;
- function silence(){one('.ac-wave')?.classList.remove('speaking');spoken++;window.speechSynthesis?.cancel()}
- function speak(text,rate=1,lang='ja',done=null){
-   silence();const token=spoken,v=local(lang);
-   if(!v||!window.SpeechSynthesisUtterance)return false;
-   try{
-     const u=new SpeechSynthesisUtterance(text);
-     u.voice=v;u.lang=lang==='ja'?'ja-JP':'zh-CN';u.rate=rate;
-     const wave=one('.ac-wave');
-     u.onstart=()=>{if(token===spoken)wave?.classList.add('speaking')};
-     u.onend=u.onerror=event=>{if(token===spoken){wave?.classList.remove('speaking');done?.(event.type==='error')}};
-     speechSynthesis.speak(u);return true;
-   }catch{return false}
- }
+ const {speak,available:local,stop:silence}=Xingnai;
  function pause(){clearTimeout(studyClock);silence();listen=null;pairs=null}
  function playback(d){
-   return `<div class="q-switches">${[['voice','自动朗读'],['advance','自动下一题']].map(([k,label])=>`<label><input type="checkbox" data-qswitch="${k}" ${d[k]!==false?'checked':''}>${label}</label>`).join('')}</div>`;
+   return `<div class="q-switches">${[['voice','题目朗读'],['advance','自动下一题']].map(([k,label])=>`<label><input type="checkbox" data-qswitch="${k}" ${d[k]!==false?'checked':''}>${label}</label>`).join('')}${Xingnai.btn}</div>`;
  }
  function head(d,r){
    const j=S.jp.garden;
@@ -195,16 +184,15 @@
    screen='run';draft='';indices=[];const d=data(),r=d.round;
    if(!r)return desk();
    if(!r.detail&&!r.feedback)r.q??=makeQuestion(r,dictById(r.queue[0]));
-   save();paint(!after);companion.fit();
-   if(d.voice!==false&&after){
+   save();paint(!after&&!r.feedback&&!r.detail);companion.fit();
+   // A result has one short effect. Only schedule a separate new prompt.
+   if(after&&d.voice!==false&&r.q&&!r.feedback&&!r.detail){
      const q=r.q;
-     const next=()=>{
-       if(screen==='run'&&data().round?.q===q&&q&&d.voice!==false){
-         if(q.kind==='read')speak(dictById(q.id).kana);
-         else if(['hear','dictate'].includes(q.kind))playWord(dictById(q.id),1);
-       }
-     };
-     if(!speak(after.kana,1,'ja',next))next();
+     if(['hear','dictate'].includes(q.kind)||(q.kind==='read'&&Xingnai.prefs().read&&q.id!==after.id)){
+       Xingnai.later(()=>{
+         if(screen==='run'&&data().round?.q===q&&d.voice!==false)playWord(dictById(q.id),1);
+       });
+     }
    }
  }
  function spelling(q){
@@ -238,7 +226,7 @@
     ${q.ids?`<div class="q-options">${q.ids.map((id,i)=>action('choose','<b>'+(i+1)+'</b><span>'+e(gap?dictById(id).word:W.meaning(dictById(id)))+'</span>','','data-i="'+i+'" '+(q.exclude===id?'disabled':''))).join('')}</div>`:spelling(q)}
     ${group(action('miss','不会'),action('hint','✧ 提示 '+q.hints+'/2','',q.hints===2?'disabled':''),action('cut','斩 · 已掌握','q-cut'))}
    `);
-   if(play&&d.voice!==false){if(audio)playWord(x,1);else if(q.kind==='read')speak(x.kana)}
+   if(play&&d.voice!==false&&(audio||q.kind==='read'&&Xingnai.prefs().read))playWord(x,1)
    if(play&&one('#q-input'))one('#q-input').focus({preventScroll:true});
  }
  function playWord(x,rate){
@@ -298,6 +286,8 @@
    const current=r.q,x=dictById(current.id);
    const result=Q.submit(r,answer);if(!result)return;
    silence();
+   r.repeatMiss=answer==='miss'&&!!result.retry;
+   if(answer!=='cut')Xingnai.bell(answer==='pass');
    const {id,retry,first,complete,grade,done}=result,j=S.jp.garden,old=S.jp.box[id];
    delete j.undo;
    if(j.round?.q?.some(t=>t.id===id&&t.g===-1))delete j.round;
@@ -326,13 +316,15 @@
    if(done){
      d.stars[j.day]=normal(d.stars[j.day])+1;d.dust+=10;
      d.result={words:r.total,cut:r.cut,miss:r.mistakes,answers:r.step,staged:!!r.stages};delete d.round;save();summary();
-     if(answer==='pass'&&d.voice!==false)speak(x.kana);
-   }else run(answer==='cut'?null:x);
+   }else{
+     run(answer==='cut'?null:x);
+     if(answer==='pass'&&!r.feedback)Firmament.react(r.combo%3?'bravo':'gaudia');
+   }
    if(one('#main').getBoundingClientRect().top<-80)window.scrollTo(0,0);
  }
  function summary(){
    screen='result';const d=data(),r=d.result;
-   main.innerHTML=`<div class="quest q-end q-paper">${picture('stella','缇娅给你星徽','ac-reward')}<small>✦　今日第 ${d.stars[todayStr()]} 枚星印</small><h1>${r.staged?'三轮通关':'本组通关'}</h1><p>答题 ${normal(r.answers)} 次　·　今日星印已点亮</p><p>通过 ${r.words} 词　·　回炉 ${r.miss} 次　·　斩词 ${r.cut} 个</p><p>星尘 +10　现有 ${d.dust}</p>${group(action('desk','返回词书','pri'),link('gallery','解锁插画'),link('lounge','休息一局'))}</div>`;
+   main.innerHTML=`<div class="quest q-end q-paper">${picture('gaudia','缇娅为你庆祝','ac-reward')}<small>✦　今日第 ${d.stars[todayStr()]} 枚星印</small><h1>${r.staged?'三轮通关':'本组通关'}</h1><p>答题 ${normal(r.answers)} 次　·　今日星印已点亮</p><p>通过 ${r.words} 词　·　回炉 ${r.miss} 次　·　斩词 ${r.cut} 个</p><p>星尘 +10　现有 ${d.dust}</p>${group(action('desk','返回词书','pri'),link('gallery','解锁插画'),link('lounge','休息一局'))}</div>`;
    sparkle();say('joy','星印盖好啦，去休息室放松一下吧。');
  }
  function check(){
@@ -382,7 +374,7 @@
    if(Date.now()>=pairs.until)return matched();
    const a=pairs.active;a?.classList.remove('chosen');
    if(!a||a.dataset.col===b.dataset.col){pairs.active=b;b.classList.add('chosen');return}
-   pairs.active=null;
+   pairs.active=null;Xingnai.bell(a.dataset.id===b.dataset.id);
    if(a.dataset.id===b.dataset.id){
      a.disabled=b.disabled=true;pairs.correct++;
      one('#q-match').textContent='已配对 '+pairs.correct+' / '+pairs.n;
@@ -404,10 +396,10 @@
    if(paused)return;
    function phase(str,lang,delay,next){
      const step=()=>{if(listen!==session||session.paused)return;clearTimeout(studyClock);studyClock=setTimeout(next,delay)};
-     studyClock=setTimeout(step,9000);
+
      if(!speak(str,1,lang,step))step();
    }
-   phase(x.kana,'ja',1700,()=>{one('#q-zh').textContent=W.meaning(x);phase(W.meaning(x),'zh',1850,skip)});
+   phase(x.kana,'ja',1100+Xingnai.prefs().delay,()=>{one('#q-zh').textContent=W.meaning(x);phase(W.meaning(x),'zh',1850,skip)});
  }
  function skip(){if(listen){listen.i=(listen.i+1)%listen.list.length;listenNext()}}
  const cards=[
@@ -561,7 +553,7 @@
      if(pref==='voice'){
        silence();
        const r=d.round,q=r?.q;
-       if(d.voice&&screen==='run'&&(r?.detail||r?.feedback||['read','hear','dictate'].includes(q?.kind)))speak(dictById(r.detail||r.feedback||q.id).kana);
+       if(d.voice&&screen==='run'&&q&&(['hear','dictate'].includes(q.kind)||q.kind==='read'&&Xingnai.prefs().read))playWord(dictById(q.id),1);
      }
      return;
    }
@@ -575,7 +567,7 @@
    if(ev.target.id==='q-search')lookupWords(ev.target.value);
  });
  document.addEventListener('keydown',ev=>{
-   if(CUR!=='/jp/quest'||screen!=='run'||ev.ctrlKey||ev.metaKey||ev.altKey||ev.isComposing||ev.repeat||document.body.classList.contains('modal-open'))return;
+   if(document.querySelector('dialog[open]')||CUR!=='/jp/quest'||screen!=='run'||ev.ctrlKey||ev.metaKey||ev.altKey||ev.isComposing||ev.repeat||document.body.classList.contains('modal-open'))return;
    const key=ev.key;
    if(ev.target.closest('input,textarea,select')&&ev.target.id!=='q-input')return;
    if(/^[1-4]$/.test(key)&&one('.q-options')){ev.preventDefault();ev.stopImmediatePropagation();choose(+key-1)}
@@ -609,9 +601,11 @@
    const h=one('.aa-studio,.g-tech');if(h&&!one('.q-lab',h))h.insertAdjacentHTML('beforeend',picture('lab','缇娅检查电路板','q-lab'));
    const banner=one('.g-land,.g-jp');
    if(banner&&!one('#q-search'))banner.insertAdjacentHTML('afterend',searchBox());
+   if(CUR==='/settings')one('.pagehead>div',main)?.insertAdjacentHTML('beforeend',Xingnai.btn);
    if(banner?.classList.contains('g-jp')){
      const row=one('.btnrow',banner);
      row?.insertAdjacentHTML('afterbegin',link('jp/quest','背词闯关　›','q-primary'));
+     row?.insertAdjacentHTML('beforeend',Xingnai.btn);
    }
  }
  const dispatchPage=window.dispatch;

@@ -160,7 +160,9 @@ def main():
     if Path(sys.executable).resolve() != exe.resolve():
         return subprocess.call([str(exe), "-I", "-X", "utf8", str(Path(__file__).resolve()), str(source)])
     os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", TOKENIZERS_PARALLELISM="false")
-    page = HERE / "Academia-Astrorum-Nova.html"
+    page = HERE / "Academia-Astrorum-Picta.html"
+    if not page.exists():
+        page = HERE / "Academia-Astrorum-Nova.html"
     if not page.exists():
         page = HERE.parent / "dist/Astra-Academy.html"
     print("正在校验 HachiMic 模型，请稍候。")

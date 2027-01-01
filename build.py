@@ -33,7 +33,7 @@ def curriculum():
                           availableChapters=len(rows), fretboard=True), chapters=rows)
 
 def theme(page):
-    css = read("theme/academy.css") + "\n" + read("quest/quest.css") + "\n" + read("theme/winter.css") + "\n" + read("theme/atlas.css") + "\n" + read("theme/nova.css")
+    css = read("theme/academy.css") + "\n" + read("quest/quest.css") + "\n" + read("theme/winter.css") + "\n" + read("theme/atlas.css") + "\n" + read("theme/nova.css") + "\n" + read("theme/picta.css")
     crest = "".join(line.strip() for line in read("theme/crest.svg").splitlines())
     if "'" in crest or "</script" in crest:
         raise ValueError("Crest must be safe for an inline string")
@@ -57,7 +57,7 @@ def build():
     def inert(name, value):
         return '<script type="application/json" id="'+name+'">'+json.dumps(value, ensure_ascii=False).replace("<",r"\u003c")+'</script>'
     assets += inert("lounge-source",read("lounge/game.html")) + inert("accent-source",accents)
-    quest = "\n".join(read(f"quest/{unit}.js") for unit in ("core", "words", "companion", "plates", "workshop", "atlas", "voice", "view"))
+    quest = "\n".join(read(f"quest/{unit}.js") for unit in ("core", "picta", "words", "picta-lesson", "companion", "plates", "workshop", "atlas", "voice", "view"))
     page = insert(theme(read("host/shell.html")), "@@MUSIC@@", scripts)
     page = insert(page, "@@ASTRA@@", assets+"\n<script>\n"+quest+"\n</script>")
     page = insert(page, "@@CSS@@", read("music/music.css"))

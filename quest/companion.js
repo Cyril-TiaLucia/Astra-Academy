@@ -56,9 +56,9 @@ function makeCompanion({data,art,action,help,inRound}){
    const peek=v.edge&&!fold&&!el.matches(':hover,:focus-within')&&!menu&&!v.locked;
    if(peek)left+=v.x===0?-w*.32:w*.32;
    // Keep answer controls, cards and the game playable even after zoom or a scroll.
-   const protectedUI=innerWidth<860||!!document.querySelector('.q-card,.q-match,#q-game,.bench-map,.s-paper,.mu-neck,.q-review,.aa-studio,.g-land,.g-jp,.mu-hero');
+   const protectedUI=innerWidth<860||!!document.querySelector('.pi-shelf,.pi-flip,.q-card,.q-match,#q-game,.bench-map,.s-paper,.mu-neck,.q-review,.aa-studio,.g-land,.g-jp,.mu-hero');
    if(protectedUI&&!drag&&!menu&&!v.locked){
-     const candidates=[...document.querySelectorAll('main input,main select,main iframe,main [role=button],main a,main button,main summary,.topbar,main .q-top,.q-switches,.q-stats,.ac-gems,.ac-caption,.ac-clock,.ac-keys,.ac-mobile,.q-card .steps,main .q-spelling,.q-card p,#q-hint:not(:empty),main .q-pitch,main .bench-response:not(:empty)')].map(b=>b.getBoundingClientRect()).filter(r=>r.bottom>0&&r.top<innerHeight);
+     const candidates=[...document.querySelectorAll('main input,main select,main iframe,main [role=button],main a,main button,main summary,.topbar,main .q-top,.q-switches,.q-stats,.ac-gems,.ac-caption,.ac-clock,.ac-keys,.ac-mobile,.q-card .steps,main .q-spelling,.q-card p,.pi-sentence,#q-hint:not(:empty),main .q-pitch,main .bench-response:not(:empty)')].map(b=>b.getBoundingClientRect()).filter(r=>r.bottom>0&&r.top<innerHeight);
      const banner=document.querySelector('.g-land')?.getBoundingClientRect();
      if(banner){
        const edge=banner.left+banner.width*.87;

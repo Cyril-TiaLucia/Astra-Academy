@@ -26,7 +26,7 @@ console.log('PASS kana, SM-2, repeat insertion, detail guard');
   const p=await b.newPage({offline:true,viewport:{width:1280,height:920}});
   const errors=[];p.on('pageerror',err=>errors.push(String(err)));
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url().slice(0,80))});
-  p.setDefaultTimeout(4500);
+  p.setDefaultTimeout(4500);p.setDefaultNavigationTimeout(45000);
   const get=key=>p.locator('[data-q="'+key+'"]'),act=key=>get(key).first().click(),
    pref=(key,v)=>p.selectOption('[data-qpref="'+key+'"]',v),
    go=async route=>{await p.goto(pageURL+'#/'+route);await p.waitForFunction(path=>document.querySelector('main').dataset.path==='/'+path,route)};

@@ -90,8 +90,10 @@ const Firmament=(()=>{
  const picture=(key,alt='',className='')=>`<img class="${className}" alt="${alt}" src="${asset(key)}" decoding="async" draggable="false">`;
  function pose(q,r){
    if(r.detail)return r.repeatMiss?'iterum':'curiosa';
-   if(r.feedback)return r.combo%3?'bravo':'gaudia';
+   if(r.feedback)return r.correction?'lumen':r.combo%3?'bravo':'gaudia';
+   if(q.missed)return q.out.length>1?'iterum':'curiosa';
    if(q.hints)return 'lumen';
+   if(q.kind==='picta')return ['vitrum','lumen','penna','poculum','cantus','auris'][r.step%6];
    return ({read:'lumen',hear:'auris',type:'penna',dictate:'auris',gap:'vitrum'})[q.kind]||'orbis';
  }
  const script=[
@@ -150,9 +152,9 @@ const Firmament=(()=>{
  }
  function lesson(r,top,stats,controls,content){
    const q=r.q,kind=q?.kind||'',count=r.total;
-   const progress=r.stages?r.cleared*3+r.queue.reduce((sum,id)=>sum+r.stages[id],0):r.cleared;
-   const total=count*(r.stages?3:1);
-   const title=r.detail?'Repetitio':r.feedback?'Optime':({hear:'Ausculta',dictate:'Ausculta et scribe',read:'Lege',type:'Scribe',gap:'Comple sententiam'})[kind];
+   const progress=r.mode==='picta'?r.cleared:r.stages?r.cleared*3+r.queue.reduce((sum,id)=>sum+r.stages[id],0):r.cleared;
+   const total=count*(r.stages&&r.mode!=='picta'?3:1);
+   const title=r.detail?'Repetitio':r.feedback?'Optime':({picta:'Memoria',hear:'Ausculta',dictate:'Ausculta et scribe',read:'Lege',type:'Scribe',gap:'Comple sententiam'})[kind];
    const sidebar=`<aside class="ac-progress" aria-label="闯关进度">
       <div class="ac-smalltitle" lang="la">${lone} PROGRESSUS ${lone}</div>
       <div class="ac-clock">${dial(progress,total)}<div><b>${Math.floor(progress*100/total)}<i>%</i></b><small>本组进度</small></div></div>
@@ -160,7 +162,7 @@ const Firmament=(()=>{
       ${picture(pose(q,r),'缇娅','ac-mobile')}
       <div class="ac-keys"><div><kbd>1</kbd>–<kbd>4</kbd> 选择答案</div><div><kbd>↵</kbd> 拼读确认 / 继续</div></div>
    </aside>`;
-   return `<div class="ac-lesson quest">${portrait(pose(q,r))}
+   return `<div class="ac-lesson quest ${r.mode==='picta'?'pi-lesson':''}">${portrait(pose(q,r))}
     <div class="ac-center"><div class="q-top">${top}</div>${controls}
     <section class="q-paper ${r.detail||r.feedback?'q-review '+(r.detail?'wrong':'right'):'q-card'}">
      <div class="ac-rubric"><span></span>${lone}<i lang="la">${title}</i>${lone}<span></span></div>${content}
@@ -169,7 +171,7 @@ const Firmament=(()=>{
  }
  function desk(node){
    const roll=document.createElement('div');node.querySelector('.q-intro').style.setProperty('--study-window','url('+asset('study-window')+')');roll.className='ac-desk';
-   node.before(roll);roll.innerHTML=portrait('orbis');roll.append(node);
+   node.before(roll);roll.innerHTML=portrait('vitrum');roll.append(node);
  }
  function install(){
    if(!document.querySelector('.ac-sky'))document.body.insertAdjacentHTML('afterbegin',scene);

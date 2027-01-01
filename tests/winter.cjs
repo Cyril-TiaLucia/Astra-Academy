@@ -62,6 +62,8 @@ console.log('PASS old mix and stage-specific retry');
   await p.reload();assert.equal((await saved()).astra.pet.scale,150);
   console.log('PASS pet scale, menu, lock, sleep preference, mute, snacks, drag, four moods, recovery, edge and reload');
   await go('jp/quest');
+  assert.equal(await p.inputValue('[data-qpref=mode]'),'picta');
+  await p.selectOption('[data-qpref=mode]','mix');
   assert.equal(await p.inputValue('[data-qpref=mode]'),'mix');
   await p.uncheck('[data-qswitch=advance]');await p.uncheck('[data-qswitch=voice]');await act('start');
   const first=(await saved()).astra.round.q;

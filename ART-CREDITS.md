@@ -10,4 +10,8 @@
 
 ## 学院插画
 
-新版校徽（draco）、四幅书房横图（aurora、nix、flos、noctis）和四张陪背立绘（bravo、curiosa、gaudia、iterum）根据缇娅冬装四视图用图像生成工具制作，与上述桌宠素材分别管理。构建时使用 WebP，完整离线包的 `Art` 目录另附这九张 PNG。旧版月下回廊保留在轮换中。
+新版校徽（draco）、四幅书房横图（aurora、nix、flos、noctis）和四张陪背立绘（bravo、curiosa、gaudia、iterum）根据缇娅冬装四视图用图像生成工具制作，与上述桌宠素材分别管理。构建时使用 WebP，新星版完整离线包的 `Art` 目录另附这九张 PNG。旧版月下回廊保留在轮换中。
+
+## 绘词版 · 白龙娘情景图
+
+本版根据缇娅冬装设定图用图像生成工具另绘 4 组情景插画，每组 12 幅。四组依次是器物与艺术（Instrumenta）、日常动作（Vita）、旅行与自然（Itinera）和随身物品（Domus）。按行拆分为 48 张 356 × 356 的 WebP 图片，见 `theme/scena-*.webp`。序号和日语例句对应关系见 `quest/picta.js`。完整包的 `Art` 目录附有四幅 PNG 合图。

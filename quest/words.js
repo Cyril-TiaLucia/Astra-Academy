@@ -93,7 +93,8 @@ const AstraWords=(()=>{
 言葉遣い|ことばづかい|措辞，说话方式|相手に応じて【】を変える。|根据交谈对象调整措辞。`;
  const order=new Map(advanced.split("\n").map((line,i)=>[line.split("|")[0],i]));
  const corpus=new Map((lines+"\n"+advanced).split('\n').map(row=>{const [a,b,meaning,ja,zh]=row.split('|');return [a+b,{meaning,ja,zh}]}));
- const lesson=x=>corpus.get(x.word+AstraQuest.kana(x.kana));
+ const original=x=>corpus.get(x.word+AstraQuest.kana(x.kana));
+ const lesson=x=>(typeof Picta!=='undefined'&&Picta.get(x))||original(x);
  const meaning=x=>lesson(x)?.meaning||x.zh[0].replace(/^：/,'');
  const pop=new Set('空 星 光 夢 愛 手 風 涙 雨 雪 雲 夜 朝 夕日 月 影 記憶 願い 未来 昨日 明日 時間 夢中 世界 言葉 季節 旅 海 町 風景 声 道 心 笑顔 別れ 出会い 思い出 約束 希望 奇跡 虹 花 春 夏 秋 冬 瞬間 理由 気持ち 物語 幸せ 永遠 音楽 歌 音 翼 伝える 残る 変わる 笑う 歌う 叫ぶ 信じる 感じる 光る 響く 届く 会う 走る 歩く 続く 守る 消える 見える 忘れる 泣く 強い 弱い 優しい 遠い 近い 悲しい 寂しい 青い 美しい 一人 二人 今 いつか ずっと もっと きっと そば'.split(' '));
  function example(x){
@@ -119,6 +120,6 @@ const AstraWords=(()=>{
    }
    if(p.includes('ナ形容词'))return ['です','ではない','で','だった'].map(s=>a+s);
  }
- const rank=x=>x.level==='N2'&&order.has(x.word)?order.get(x.word):lesson(x)?100:200;
+ const rank=x=>x.level==='N2'&&order.has(x.word)?order.get(x.word):original(x)?100:200;
  return {lesson,meaning,example,pop,forms,rank};
 })();

@@ -14,7 +14,7 @@
  const obj=a=>a&&typeof a==='object'&&!Array.isArray(a)?a:{};
  const graded=k=>/^N[1-5]$/.test(k);
  const known=id=>typeof id==='string'&&/^J\d+$/.test(id)&&dictById(id)?.zh?.length;
- const modes={mix:'三轮闯关 · 推荐',read:'日语选中文',hear:'听音选中文',gap:'例句挖空',type:'中文拼假名',dictate:'听音拼假名'};
+ const modes={picta:'情景图背',mix:'三轮闯关',read:'日语选中文',hear:'听音选中文',gap:'例句挖空',type:'中文拼假名',dictate:'听音拼假名'};
  const labels={N5:'JLPT N5',N4:'JLPT N4',N3:'JLPT N3',N2:'JLPT N2',N1:'JLPT N1',verb:'高频动词',pop:'J-Pop 歌词高频词',all:'全部词典'};
  const routes={'/repair/training':'板级实战认图','/jp/quest':'背词闯关','/lounge':'星盘扫雷','/gallery':'星尘图鉴'};
  const oldTitle=window.titleOfPath;
@@ -24,13 +24,14 @@
    const d=S.astra=obj(S.astra);
    for(const key of ['mistakes','stars','unlocked','cuts','mines'])d[key]=obj(d[key]);
    d.dust=normal(d.dust);d.size=[10,15,20].includes(d.size)?d.size:10;
-   if(!Object.hasOwn(modes,d.mode))d.mode='mix';
+   if(!Object.hasOwn(modes,d.mode))d.mode='picta';
+   if(d.pictaDay!==todayStr()||!Array.isArray(d.todayList)){d.pictaDay=todayStr();d.todayList=[]}
    const j=S.jp.garden=obj(S.jp.garden);j.books=obj(j.books);
 
    if(j.day!==todayStr()){j.day=todayStr();j.n=0;delete j.round;delete j.undo}
    j.n=normal(j.n);j.limit=normal(j.limit,20)||20;
    S.jp.reviewLog=obj(S.jp.reviewLog);
-   if(d.book!=='b0'&&!Object.hasOwn(labels,d.book)&&!(/^b\d+$/.test(d.book)&&Array.isArray(j.books[d.book]?.ids)))d.book='N5';
+   if(d.book!=='b0'&&!Object.hasOwn(labels,d.book)&&!(/^b\d+$/.test(d.book)&&Array.isArray(j.books[d.book]?.ids)))d.book='N2';
    const r=d.round;
    // A Winter group stored a label only. Keep earned progress and the original
    // review records, but do not present off-level items under the JLPT label.
@@ -51,6 +52,9 @@
    else if(r){
      r.failed=obj(r.failed);
      if(r.feedback&&(!known(r.feedback)||r.q||r.detail))delete r.feedback;
+     if(r.mode==='picta'){
+       r.stages=obj(r.stages);r.review=obj(r.review);r.previous=obj(r.previous);
+     }
      if(r.stages){
        r.stages=obj(r.stages);r.seen=obj(r.seen);r.aided=obj(r.aided);
        for(const id of r.queue)if(![0,1,2].includes(r.stages[id]))r.stages[id]=0;
@@ -64,6 +68,7 @@
        if(!valid||r.detail||(graded(r.book)&&Array.isArray(q.ids)&&q.ids.some(k=>!known(k)||dictById(k).level!==r.book))||(spelling
          ? q.ids||!Array.isArray(q.tiles)||q.tiles.length>100||q.tiles.some(t=>typeof t!=='string'||[...t].length!==1)||q.tiles.slice().sort().join('')!==[...Q.kana(dictById(q.id).kana)].sort().join('')
          : q.tiles||!Array.isArray(q.ids)||new Set(q.ids).size!==4||q.ids.length!==4||!q.ids.includes(q.id)||!q.ids.every(known)))delete r.q;
+       else if((r.mode==='picta'||q.kind==='picta')&&(r.mode!=='picta'||!PI.valid(q,dictById(q.id),r.stages[q.id])))delete r.q;
        else if(q.exclude&&(!q.ids?.includes(q.exclude)||q.exclude===q.id))delete q.exclude;
      }
    }
@@ -99,19 +104,23 @@
  const fresh=k=>pool(k).filter(x=>!S.jp.box[x.id]&&!S.jp.mastered[x.id]).map(x=>x.id);
  function nextIds(d){
    const j=S.jp.garden,review=due(d.book),allow=Math.max(0,Math.min(d.size-review.length,j.limit-j.n));
-   return review.slice(0,d.size).concat(allow?fresh(d.book).slice(0,allow):[]);
+   const list=allow?fresh(d.book):[];
+   return review.slice(0,d.size).concat((d.mode==='picta'?PI.blend(list):list).slice(0,allow));
  }
  let screen='desk',draft='',indices=[],studyClock=0,listen=null,pairs=null,reading=false;
  let pitch;
  const {speak,available:local,stop:silence}=Xingnai;
+ const PI=makePicta({Q,W,items,word:dictById,esc:e,action,group,art:Firmament.asset,speak,assist:toast});
+ const pictaList=k=>graded(k)?PI.images.filter(w=>w.level===k):PI.images.filter(w=>pool(k).includes(w));
+ const daily=d=>d.todayList.filter(id=>known(id)&&!d.cuts[id]&&!d.round?.queue.includes(id)&&(!graded(d.book)||dictById(id).level===d.book));
  function pause(){clearTimeout(studyClock);silence();listen=null;pairs=null}
  function playback(d){
    return `<div class="q-switches">${[['voice','题目朗读'],['advance','自动下一题']].map(([k,label])=>`<label><input type="checkbox" data-qswitch="${k}" ${d[k]!==false?'checked':''}>${label}</label>`).join('')}${Xingnai.btn}</div>`;
  }
  function head(d,r){
-   const j=S.jp.garden;
+   const j=S.jp.garden,multi=r?.stages&&r.mode!=='picta';
    return `<div class="q-stats">${[['今日新学',j.n+' / '+j.limit],[graded(r?.book??d.book)?'本级待复习':'待复习',due(r?.book??d.book).length],['本轮剩余',r?r.queue.length:'—']].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
-   <progress class="q-progress" max="${r?normal(r.total,10)*(r.stages?3:1):j.limit}" value="${r?.stages?r.cleared*3+r.queue.reduce((n,id)=>n+r.stages[id],0):r?r.cleared:j.n}"></progress>`;
+   <progress class="q-progress" max="${r?normal(r.total,10)*(multi?3:1):j.limit}" value="${multi?r.cleared*3+r.queue.reduce((n,id)=>n+r.stages[id],0):r?r.cleared:j.n}"></progress>`;
  }
  let readings;
  const searchBox=()=>`<section class="q-find"><div class="q-row"><input type="search" aria-label="随手查词" placeholder="随手查词　日语、假名、罗马音或中文" maxlength="60" id="q-search" autocomplete="off">${CUR==='/jp/quest'?link('jp/dict','完整词典'):link('jp/quest','背词闯关　›')}</div><div id="q-results"></div></section>`;
@@ -132,7 +141,7 @@
    if(!Array.isArray(b.ids))b.ids=[];
    if(!b.ids.includes(id))b.ids.push(id);
    save();
-   if(CUR==='/jp/quest'&&screen==='desk'&&key===d.book){
+   if(!one('dialog[open]')&&CUR==='/jp/quest'&&screen==='desk'&&key===d.book){
      const term=one('#q-search').value;
      desk();const box=one('#q-search');box.value=term;lookupWords(term);box.focus({preventScroll:true});
    }
@@ -140,7 +149,7 @@
  }
  function desk(){
    pause();screen='desk';const d=data(),r=d.round,j=S.jp.garden,n=pool(d.book).length;
-   const count=nextIds(d).length,other=due().length-due(d.book).length;
+   const next=nextIds(d),count=next.length,pics=pictaList(d.book),other=due().length-due(d.book).length;
    const moved=d.adjusted;delete d.adjusted;
    if(moved)save();
    main.innerHTML=`<div class="quest"><section class="q-intro"><div><small lang="la">SCHOLA LINGUARUM</small><h1>背词闯关</h1><p>${r?'上次停在「'+e(r.label)+'」，本轮已保存。':'先复习到期的词，再学习新词。'}</p></div>${picture('book','缇娅在读书','ac-small-bust')}</section>
@@ -149,10 +158,13 @@
     <section class="q-paper"><div class="q-top"><h2>今日词书</h2>${link('gallery','✦ '+d.dust+' 星尘','sm')}</div>
     <div class="q-pref">${select('book','选词书',books(),d.book)}${select('mode','题型',modes,d.mode)}${select('size','每组词数',{10:'10 词',15:'15 词',20:'20 词'},d.size)}${select('limit','每日新词',{5:5,10:10,15:15,20:20,30:30,50:50,100:100},j.limit)}</div>
     ${playback(d)}
+    ${d.mode==='picta'?`<div class="pi-plan"><b>${pics.length?'例句选图　›　单词选图　›　脱图辨义':'语境辨义　›　中文选词　›　日语选义'}</b><span>${pics.length?pics.length+' 个配图词，其他词用文字练习。':''}答错后再独立答对两次。</span></div>`:''}
     ${d.mode==='mix'?'<div class="steps"><b>01　辨义</b><i></i><b>02　例句</b><i></i><b>03　拼读</b></div>':''}
     <p class="q-note">${e(books()[d.book])} · ${n} 词　${d.book==='pop'?'按歌词常见意象选编，非频次排行。':''}${r?'设置将从下一组生效。':count?'下一组 '+count+' 词。':n?'今天没有待学任务，可以换本或做专项练习。':'先在下方查词加入这本词书。'}</p>
-    ${group(r?action('resume','继续闯关　›','pri'):action('start','开始闯关　›','pri',count?'':'disabled'),r?action('abandon','结束本组'):action('newbook','＋ 新建词书'),link('jp/study','经典翻卡'),other&&!r?action('allDue','跨级复习 · '+due().length+' 词','sm ab-due'):'' )}
-    </section><div class="q-special">${[['errors','错词突击',errors().length+' 词待巩固'],['match','限时连连看','60 秒 · 词义配对'],['listen','随身听','日语 → 停顿 → 中文']].map(([k,t,h])=>action(k,'<b>'+t+'</b><small>'+h+'</small>')).join('')}</div>
+    ${group(r?action('resume','继续闯关　›','pri'):action('start','开始闯关　›','pri',count?'':'disabled'),r?action('abandon','结束本组'):action('newbook','＋ 新建词书'),!r&&d.mode!=='picta'?action('usePicta','✦ 切换情景图背'):link('jp/study','经典翻卡'),other&&!r?action('allDue','跨级复习 · '+due().length+' 词','sm ab-due'):'' )}
+    </section>
+    ${pics.length?`<section class="pi-shelf"><div class="q-top"><h2>缇娅的绘词册</h2>${action('album','全部 '+pics.length+' 词　›','sm')}</div>${PI.album(pics.slice((j.n*2)%Math.max(1,pics.length-4)))}</section>`:''}
+    <div class="q-special pi-special">${[['self','今日自检',daily(d).length+' 词 · 隐藏释义'],['errors','错词突击',errors().length+' 词待巩固'],['match','限时连连看','60 秒 · 词义配对'],['listen','随身听','日语 → 停顿 → 中文']].map(([k,t,h])=>action(k,'<b>'+t+'</b><small>'+h+'</small>')).join('')}</div>
     ${searchBox()}${calendar(d)}<p class="q-note">${local('ja')?'本机日语语音已就绪。':'未检测到本机日语语音，听音题自动改用文字。'}</p>
     ${custom(d.book)?'<details><summary>管理当前词书</summary>'+pool(d.book).map(x=>group(e(x.word)+'　'+e(W.meaning(x)),action('remove','移除','sm','data-id="'+x.id+'"'))).join('')+'</details>':''}
     <details><summary>已斩词汇 · 可重新加入复习</summary>${Object.keys(d.cuts).filter(known).map(id=>action('restore',e(dictById(id).word)+' ↺','sm','data-id="'+id+'"')).join('')||'暂无已斩词汇'}</details></div>`;
@@ -163,12 +175,17 @@
    if(!ids.length)return toast(isWrong?'暂时没有待巩固的词。':'今天的任务已完成');
    if(d.round&&(!isWrong||!confirm('换成错词突击？已答记录保留，原组停止。')))return;
    d.round=Q.start(ids,d.mode,allDue?'跨级复习':isWrong?'错词突击':books()[d.book]);
+   if(d.mode==='picta')PI.setup(d.round,S.jp.box);
    d.round.book=allDue?'due':d.book;delete d.result;
    run();
  }
  function makeQuestion(r,x){
    const kind=Q.kind(r,x.id);
    const q={id:x.id,kind,hints:0};
+   if(kind==='picta'){
+     q.out=[];q.face=PI.face(x,r.stages[x.id]);
+     if(q.face==='scene'){q.ids=PI.options(x,r);return q}
+   }
    if(['type','dictate'].includes(kind)){
      const expected=Q.kana(x.kana);q.tiles=Q.shuffle([...expected]);
      if(q.tiles.join('')===expected)q.tiles.push(q.tiles.shift());
@@ -176,7 +193,8 @@
      // Use comparable alternatives for the opening lessons rather than elementary distractors.
      const choices=graded(r.book)?pool(r.book):items;
      const section=r.book==='N2'&&W.rank(x)<100?choices.filter(w=>W.rank(w)<100):choices;
-     q.ids=Q.options(x,section,kind==='gap',Math.random,W.meaning);
+     const textChoices=kind==='picta'&&graded(x.level)?pool(x.level):section;
+     q.ids=Q.options(x,textChoices,kind==='gap'||q.face==='reverse',Math.random,W.meaning);
    }
    return q;
  }
@@ -188,7 +206,7 @@
    // A result has one short effect. Only schedule a separate new prompt.
    if(after&&d.voice!==false&&r.q&&!r.feedback&&!r.detail){
      const q=r.q;
-     if(['hear','dictate'].includes(q.kind)||(q.kind==='read'&&Xingnai.prefs().read&&q.id!==after.id)){
+     if(['hear','dictate'].includes(q.kind)||((q.kind==='read'&&Xingnai.prefs().read||q.kind==='picta'&&q.face!=='reverse'&&local('ja'))&&q.id!==after.id)){
        Xingnai.later(()=>{
          if(screen==='run'&&data().round?.q===q&&d.voice!==false)playWord(dictById(q.id),1);
        });
@@ -210,6 +228,11 @@
    if(r.detail||r.feedback){
      const correct=!!r.feedback;
      show(`${detail(x,correct)}${group(action('next','记住了，继续　›','pri'),action('add','＋ 生词','','data-id="'+x.id+'"'))}`);return;
+   }
+   if(q.kind==='picta'){
+     show(PI.question(r,q,x));
+     if(play&&d.voice!==false&&q.face!=='reverse'&&!q.missed&&local('ja'))playWord(x,1);
+     return;
    }
    const audio=['hear','dictate'].includes(q.kind),gap=q.kind==='gap',ex=W.example(x);
    const fallback=q.kind==='hear'?x.word:W.meaning(x);
@@ -233,7 +256,8 @@
    const fallback=()=>{
      const clue=one('#q-clue');if(clue&&clue.textContent==='♪'){clue.classList.remove('sound-only');one('.ac-wave')?.remove();clue.textContent=data().round?.q?.kind==='hear'?x.word:W.meaning(x)}
      else if(one('#q-voice'))one('#q-voice').textContent='本机暂无日语语音 · '+x.kana;
-     else if(clue)clue.textContent=x.word+'　'+x.kana;
+     else if(clue&&data().round?.q?.kind!=='picta')clue.textContent=x.word+'　'+x.kana;
+     else toast('暂无本地日语语音 · '+x.kana);
    };
    if(!speak(x.kana,rate,'ja',bad=>{if(bad)fallback()}))fallback();
  }
@@ -261,17 +285,20 @@
    }
    return related.length?`<div class="q-family"><small>用「${e(kanji)}」联想</small>${related.map(w=>`<span>${e(w.word)} <small>${e(w.kana)}</small></span>`).join('')}</div>`:'';
  }
- function detail(x,correct){
+ function detail(x,correct,peek=false){
    pitch??=JSON.parse(one('#accent-source').textContent).split('|');
    const accent=pitch[x.seq-1],ex=W.example(x),parts=ex.ja.split(x.word),forms=W.forms(x);
    const line=parts.map(e).join('<mark>'+(reading?`<ruby>${e(x.word)}<rt>${e(x.kana)}</rt></ruby>`:e(x.word))+'</mark>');
-   return `<small>${correct?'✦　答对了 · 看完再继续':'再看一遍 · 本关稍后重试'}</small><h1 lang="ja">${e(x.word)}</h1>
+   const context=Picta.get(x);
+   const caption=peek?'看完再回到原题':correct?(S.astra.round?.correction?'已订正 · 稍后独立答对两次':'✦　答对了 · 看完再继续'):'再看一遍 · 本关稍后重试';
+   return `${peek&&context?'<div class="pi-thumb"><img src="'+Firmament.asset(Picta.key(context.index))+'" alt=""></div>':PI.thumbnail(x)}<small>${caption}</small><h1 lang="ja">${e(x.word)}</h1>
    <div>${e(x.kana)}　<span title="0 为平板，数字为下降前的拍数">${accent?'声调核 '+accent.replaceAll(',',' / '):'声调待核'}</span></div>${pitchSteps(x.kana,accent)}
    ${group(action('sound','▶ 朗读','sm'),action('slow','0.75×','sm'),'<small id="q-voice"></small>')}
-   <p>${e(x.pos.join(' · '))}</p><strong>${e([...new Set([W.meaning(x),...x.zh])].slice(0,3).join('　/　'))}</strong>
+   <p>${e(x.pos.join(' · '))}</p><strong>${e(context?context.meaning:[...new Set([W.meaning(x),...x.zh])].slice(0,3).join('　/　'))}</strong>
+   ${context?'<div class="pi-chunk">常用搭配　<span lang="ja">'+e(context.chunk)+'</span></div>':''}
    ${forms?'<div class="q-forms">'+forms.map((f,i)=>'<div><small>'+['礼貌','否定','て形','过去'][i]+'</small>'+e(f)+'</div>').join('')+'</div>':''}
    ${relatives(x)}
-   <blockquote lang="ja">${line} ${action('ruby',reading?'隐藏注音':'词头注音','sm')}<br><span>${e(ex.zh)}</span></blockquote>
+   <blockquote lang="ja">${line} ${peek?'':action('ruby',reading?'隐藏注音':'词头注音','sm')}<br><span>${e(ex.zh)}</span></blockquote>
    <p class="q-note">${action('example','▶ 例句','sm')}　声调资料 · Uros O. / Kanjium · CC BY-SA 4.0</p>`;
  }
  function verdict(x){
@@ -283,7 +310,10 @@
  }
  function submit(answer){
    const d=data(),r=d.round;if(!r?.q||screen!=='run')return;
-   const current=r.q,x=dictById(current.id);
+   const current=r.q,x=dictById(current.id),pic=r.mode==='picta';
+   const learn=pic&&r.stages[x.id]===0;
+   if(pic&&answer==='miss')return correctFirst(d,r,current,null,true);
+   r.correction=!!current.missed;
    const result=Q.submit(r,answer);if(!result)return;
    silence();
    r.repeatMiss=answer==='miss'&&!!result.retry;
@@ -291,6 +321,7 @@
    const {id,retry,first,complete,grade,done}=result,j=S.jp.garden,old=S.jp.box[id];
    delete j.undo;
    if(j.round?.q?.some(t=>t.id===id&&t.g===-1))delete j.round;
+   if(first&&!d.todayList.includes(id))d.todayList.push(id);
    if(!old&&first)j.n++;
    if(old&&first)S.jp.reviewLog[j.day]=normal(S.jp.reviewLog[j.day])+1;
    bumpActivity(1);
@@ -306,16 +337,16 @@
        d.mistakes[id]=normal(d.mistakes[id])+1;
        say('hmm','先读一遍，等会儿再来。');
      }else{
-       if(complete&&!retry)delete d.mistakes[id];
+       if(complete&&!retry&&!(pic&&r.aided[id]))delete d.mistakes[id];
        d.bestCombo=Math.max(normal(d.bestCombo),r.combo);
-       if(d.advance===false&&!done)r.feedback=id;
+       if((d.advance===false||learn||r.correction)&&!done)r.feedback=id;
        else verdict(x);
-       if(r.combo%3===0){sparkle();say('joy',innerWidth<600?'':r.combo+' 连击，节奏很好！')}
+       if(r.combo&&r.combo%3===0){sparkle();say('joy',innerWidth<600?'':r.combo+' 连击，节奏很好！')}
      }
    }
    if(done){
      d.stars[j.day]=normal(d.stars[j.day])+1;d.dust+=10;
-     d.result={words:r.total,cut:r.cut,miss:r.mistakes,answers:r.step,staged:!!r.stages};delete d.round;save();summary();
+     d.result={picta:pic,ids:pic?Object.keys(r.seen):[],difficult:pic?Object.keys(r.failed):[],words:r.total,cut:r.cut,miss:r.mistakes,answers:r.step,staged:!!r.stages};delete d.round;save();summary();
    }else{
      run(answer==='cut'?null:x);
      if(answer==='pass'&&!r.feedback)Firmament.react(r.combo%3?'bravo':'gaudia');
@@ -324,7 +355,7 @@
  }
  function summary(){
    screen='result';const d=data(),r=d.result;
-   main.innerHTML=`<div class="quest q-end q-paper">${picture('gaudia','缇娅为你庆祝','ac-reward')}<small>✦　今日第 ${d.stars[todayStr()]} 枚星印</small><h1>${r.staged?'三轮通关':'本组通关'}</h1><p>答题 ${normal(r.answers)} 次　·　今日星印已点亮</p><p>通过 ${r.words} 词　·　回炉 ${r.miss} 次　·　斩词 ${r.cut} 个</p><p>星尘 +10　现有 ${d.dust}</p>${group(action('desk','返回词书','pri'),link('gallery','解锁插画'),link('lounge','休息一局'))}</div>`;
+   main.innerHTML=`<div class="quest q-end q-paper">${picture('gaudia','缇娅为你庆祝','ac-reward')}<small>✦　今日第 ${d.stars[todayStr()]} 枚星印</small><h1>${r.picta?'情景图背完成':r.staged?'三轮通关':'本组通关'}</h1><p>答题 ${normal(r.answers)} 次　·　今日星印已点亮</p><p>通过 ${r.words} 词　·　回炉 ${r.miss} 次　·　斩词 ${r.cut} 个</p><p>星尘 +10　现有 ${d.dust}</p>${r.picta?report(d,r):''}${group(action('desk','返回词书','pri'),r.picta?action('self','今日自检'):'',link('gallery','解锁插画'),link('lounge','休息一局'))}</div>`;
    sparkle();say('joy','星印盖好啦，去休息室放松一下吧。');
  }
  function check(){
@@ -335,15 +366,90 @@
  }
  function choose(i){
    const q=data().round?.q,id=q?.ids?.[i];
-   if(id&&id!==q.exclude)submit(id===q.id?'pass':'miss');
+   if(!id||id===q.exclude)return;
+   if(q.kind==='picta'){
+     if(q.out.includes(id)||one('dialog[open]'))return;
+     if(id!==q.id)return correctFirst(data(),data().round,q,id,false);
+   }
+   submit(id===q.id?'pass':'miss');
  }
  function help(){
    const q=data().round?.q;
+   if(q?.kind==='picta'){
+     silence();
+     if(q.hints>=2)return studyPeek(dictById(q.id));
+     q.hints++;save();paint();return;
+   }
    if(!q||!Q.hint(q))return say('hmm','先按自己的想法试一次吧。');
    const x=dictById(q.id);save();paint();
    if(q.hints===1){speak(W.example(x).ja);say('book','看看词性，再试一次。')}
    else say('magic',q.ids?'去掉了一个干扰项。':'第一个假名已经亮出来了。');
  }
+ function studyPeek(x){
+   const pop=document.createElement('dialog');pop.id='q-lightbox';pop.className='quest pi-help';
+   // Reading this card must never itself submit the question.
+   pop.innerHTML=`<div class="q-review">${detail(x,false,true)}</div>${group(action('close','回到原题　›','pri'))}`;
+   pop.onclose=()=>{silence();pop.remove()};document.body.append(pop);pop.showModal();
+ }
+ function correctFirst(d,r,q,choice,open){
+   silence();
+   if(!q.missed){
+     r.mistakes++;d.mistakes[q.id]=normal(d.mistakes[q.id])+1;r.failed[q.id]=true;
+   }
+   if(!q.peek||!open)Xingnai.bell(false);
+   r.combo=0;q.missed=true;
+   if(choice){q.wrong=choice;q.out.push(choice);q.hints=Math.min(2,q.hints+1)}
+   if(open||q.out.length===3){q.peek=true;q.hints=2}
+   save();paint();
+   if(open)studyPeek(dictById(q.id));
+ }
+ function report(d,r){
+   return `<div class="pi-report"><small>本组词单　·　${r.difficult.length} 个词曾经答错</small>${r.ids.filter(known).map(id=>{
+     const a=dictById(id);
+     return `<div><b lang="ja">${e(a.word)}</b><span>${e(W.meaning(a))}</span><small>${d.cuts[id]?'已斩':r.difficult.includes(id)?'再巩固':e(S.jp.box[id]?.due||'')}</small></div>`;
+   }).join('')}</div>`;
+ }
+ function pageAlbum(){
+   const gallery=CUR==='/gallery',list=gallery?PI.images.filter(x=>x.level==='N2'):pictaList(data().book);
+   if(!list.length)return;
+   const pop=document.createElement('dialog');pop.className='pi-album quest';pop.id='pi-album';
+   pop.innerHTML=`<div class="q-top"><div><small lang="la">IMAGINES　·　${list.length}</small><h2>缇娅的绘词册</h2></div>${action('close','关闭','sm')}</div>${PI.album(list,'full')}`;
+   pop.onclose=()=>pop.remove();document.body.append(pop);pop.showModal();
+ }
+ let selfCheck=null;
+ function startSelf(){
+   const d=data(),ids=daily(d);
+   if(!ids.length)return toast('先完成今天的单词，再来做自检。');
+   pause();screen='self';selfCheck={ids:Q.shuffle(ids),count:ids.length,miss:new Set(),flip:false};
+   drawSelf();
+ }
+ function drawSelf(){
+   const s=selfCheck;
+   if(!s.ids.length){
+     main.innerHTML=`<section class="quest q-paper q-end">${picture('gaudia','','ac-reward')}<h1>自检完成</h1><p>共 ${s.count} 词，${s.miss.size} 词已收进错词本。</p>${group(action('desk','返回词书','pri'))}</section>`;
+     selfCheck=null;return;
+   }
+   const w=dictById(s.ids[0]),ex=W.example(w);
+   main.innerHTML=`<section class="quest q-paper q-end pi-flip"><div class="q-top">${action('desk','‹ 返回','sm')}<b>今日自检</b><span>剩余 ${s.ids.length} 词</span></div>
+    ${s.flip&&Picta.get(w)?PI.thumbnail(w):picture(s.flip?'lumen':'curiosa','缇娅','ac-reward')}
+    <h1 lang="ja">${e(w.word)}</h1>${group(action('self-play','▷ 听读音','sm'))}
+    ${s.flip?`<b>${e(w.kana)}　·　${e(W.meaning(w))}</b>${ex.generic?'':'<p lang="ja">'+e(ex.ja)+'<br>'+e(ex.zh)+'</p>'}${group(action('recall','还没记牢','','data-v="no"'),action('recall','记得','pri','data-v="yes"'))}`:group(action('recall','显示释义','pri','data-v="flip"'))}
+   </section>`;
+ }
+ function recall(v){
+   if(!selfCheck||screen!=='self')return;
+   silence();
+   const s=selfCheck,d=data();
+   if(v==='flip'){s.flip=true;return drawSelf()}
+   if(!s.flip)return;
+   const id=s.ids.shift();
+   if(v==='no'){
+     if(!s.miss.has(id))d.mistakes[id]=normal(d.mistakes[id])+1;
+     s.miss.add(id);s.ids.splice(3,0,id);save();
+   }
+   s.flip=false;drawSelf();
+ }
+
  function practiceList(){
    const d=data(),list=pool(d.book);
    return Q.shuffle(list).slice(0,d.size);
@@ -424,6 +530,7 @@
    const d=data();
    main.innerHTML=`<div class="quest"><div class="q-top"><h1>星尘图鉴</h1>${link('jp/quest','去闯关　›')}</div>
    <section class="q-intro ac-collection"><div><small>COLLECTIO　 /　馆藏</small><h2>✦　${d.dust} 星尘</h2><p>每完成一组背词获得 10 星尘和一枚星印。</p></div>${picture('orbis')}</section>
+   <div class="pi-gallery">${action('album','✦　缇娅的绘词册　·　48 幅情景　›')}</div>
    ${calendar(d)}<div class="q-gallery">${cards.map(([id,name,cost],i)=>{
      const open=!cost||d.unlocked[id];
      return `<article>${open?picture(id,name):'<div class="q-lock">✧</div>'}<b>${name}</b>${action(open?'show':'unlock',open?'欣赏原画':'解锁 · '+cost+' 星尘','sm',`data-i="${i}" ${!open&&d.dust<cost?'disabled':''}`)}</article>`;
@@ -509,6 +616,12 @@
    const d=data(),r=d.round,q=r?.q,id=b.dataset.id,i=Number(b.dataset.i),x=r&&dictById(r.detail||r.feedback||q?.id);
    switch(b.dataset.q){
      case 'fold':case 'unfold':d.folded=b.dataset.q==='fold';save();return mascot();
+     case 'usePicta':d.mode='picta';save();return desk();
+     case 'scene':return PI.openPhoto(dictById(id));
+     case 'album':return pageAlbum();
+     case 'self':return startSelf();
+     case 'recall':return recall(b.dataset.v);
+     case 'self-play':if(selfCheck)return playWord(dictById(selfCheck.ids[0]),1);return;
      case 'start':return begin();
      case 'allDue':return begin(false,true);
      case 'resume':return run();
@@ -523,7 +636,7 @@
      case 'restore':delete d.cuts[id];delete S.jp.mastered[id];S.jp.box[id]={b:0,due:todayStr()};save();return desk();
      case 'choose':return choose(i);
      case 'sound':case 'slow':return playWord(x,b.dataset.q==='slow'?.75:1);
-     case 'example':if(!speak(W.example(x).ja))one('#q-voice').textContent='暂无日语语音';return;
+     case 'example':if(!speak(W.example(x).ja))toast('暂无日语语音');return;
      case 'ruby':reading=!reading;return paint();
      case 'next':silence();delete r.detail;delete r.feedback;return run();
      case 'input':d.tiles=!!one('#q-input');draft='';indices=[];save();return paint();
@@ -553,7 +666,7 @@
      if(pref==='voice'){
        silence();
        const r=d.round,q=r?.q;
-       if(d.voice&&screen==='run'&&q&&(['hear','dictate'].includes(q.kind)||q.kind==='read'&&Xingnai.prefs().read))playWord(dictById(q.id),1);
+       if(d.voice&&screen==='run'&&q&&(['hear','dictate'].includes(q.kind)||q.kind==='read'&&Xingnai.prefs().read||q.kind==='picta'&&q.face!=='reverse'))playWord(dictById(q.id),1);
      }
      return;
    }
@@ -611,6 +724,7 @@
  const dispatchPage=window.dispatch;
  window.dispatch=function(path,...args){
    if(main.dataset.path==='/jp/quest')pause();
+   one('#pi-album')?.remove();
    document.body.classList.remove('game-modal');screen='other';one('#q-lightbox')?.remove();
    const result=dispatchPage.call(this,path,...args);
    decorate();mascot();return result;
